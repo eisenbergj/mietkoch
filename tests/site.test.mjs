@@ -354,7 +354,29 @@ async function run() {
       });
     }
 
-    // 5. Verify robots.txt and sitemap.xml exist and serve cleanly
+    // 5. Verify sticky navigation header stays pinned at top after scrolling
+    for (const vp of [
+      { name: 'desktop', width: 1280, height: 800 },
+      { name: 'mobile-short', width: 375, height: 667 },
+    ]) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
+      await page.evaluate(() => window.scrollTo(0, 700));
+      const headerBox = await page.locator('.site-header').boundingBox();
+      assert.ok(headerBox, `Header missing on ${vp.name}`);
+      assert.ok(
+        Math.abs(headerBox.y) <= 1,
+        `Sticky header not pinned at top on ${vp.name}: y=${headerBox.y}`
+      );
+      if (screenshotDir) {
+        await page.screenshot({
+          path: path.join(screenshotDir, `index-html--sticky-nav--${vp.name}.png`),
+          fullPage: false,
+        });
+      }
+    }
+
+    // 6. Verify robots.txt and sitemap.xml exist and serve cleanly
     const robotsRes = await page.request.get(`${baseUrl}/robots.txt`);
     assert.equal(robotsRes.status(), 200, 'robots.txt missing');
     const robotsBody = await robotsRes.text();
@@ -365,7 +387,7 @@ async function run() {
     const sitemapBody = await sitemapRes.text();
     assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/pages/tasting.html'));
 
-    passedChecks += 9;
+    passedChecks += 11;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);
