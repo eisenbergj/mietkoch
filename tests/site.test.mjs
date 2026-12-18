@@ -5,14 +5,47 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT_DIR = path.resolve('.');
-const PAGES = [
-  '/index.html',
-  '/pages/tasting.html',
-  '/pages/ueber-jan.html',
-  '/pages/ablauf.html',
-  '/pages/impressum.html',
-  '/pages/datenschutz.html',
-];
+const PAGES = ['/', '/tasting', '/about', '/ablauf', '/impressum', '/datenschutz'];
+
+const REWRITE_ROUTES = {
+  '/': 'index.html',
+  '/index.html': 'index.html',
+  '/tasting': 'pages/tasting.html',
+  '/tasting/': 'pages/tasting.html',
+  '/about': 'pages/ueber-jan.html',
+  '/about/': 'pages/ueber-jan.html',
+  '/ablauf': 'pages/ablauf.html',
+  '/ablauf/': 'pages/ablauf.html',
+  '/impressum': 'pages/impressum.html',
+  '/impressum/': 'pages/impressum.html',
+  '/datenschutz': 'pages/datenschutz.html',
+  '/datenschutz/': 'pages/datenschutz.html',
+};
+
+const REDIRECT_ROUTES = {
+  '/catering': '/',
+  '/catering/': '/',
+  '/catering_en': '/',
+  '/catering_en/': '/',
+  '/tasting_en': '/tasting',
+  '/tasting_en/': '/tasting',
+  '/about_en': '/about',
+  '/about_en/': '/about',
+  '/rezepte': '/#pizzen',
+  '/rezepte/': '/#pizzen',
+  '/recipes': '/#pizzen',
+  '/recipes/': '/#pizzen',
+  '/ueber-jan': '/about',
+  '/ueber-jan/': '/about',
+  '/impressum.html': '/impressum',
+  '/datenschutz.html': '/datenschutz',
+  '/pages/tasting.html': '/tasting',
+  '/pages/ueber-jan.html': '/about',
+  '/pages/ablauf.html': '/ablauf',
+  '/pages/impressum.html': '/impressum',
+  '/pages/datenschutz.html': '/datenschutz',
+  '/pages/pizza.html': '/#pizzen',
+};
 
 const VIEWPORTS = [
   { name: 'mobile-short', width: 375, height: 667 },
@@ -38,7 +71,14 @@ function startStaticServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
-      const relativePath = requestPath === '/' ? 'index.html' : requestPath.replace(/^\/+/, '');
+      if (REDIRECT_ROUTES[requestPath]) {
+        res.writeHead(301, { Location: REDIRECT_ROUTES[requestPath] });
+        res.end();
+        return;
+      }
+
+      const mappedPath = REWRITE_ROUTES[requestPath];
+      const relativePath = mappedPath || requestPath.replace(/^\/+/, '');
       const fullPath = path.resolve(ROOT_DIR, relativePath);
 
       if (!fullPath.startsWith(ROOT_DIR + path.sep) && fullPath !== ROOT_DIR) {
@@ -217,7 +257,8 @@ async function run() {
         }
 
         if (screenshotDir) {
-          const slug = route.replace(/^\/|\/$/g, '').replace(/[/.]/g, '-');
+          const slug =
+            route === '/' ? 'index' : route.replace(/^\/|\/$/g, '').replace(/[/.]/g, '-');
           await page.screenshot({
             path: path.join(screenshotDir, `${slug}--${viewport.name}.png`),
             fullPage: false,
@@ -228,9 +269,9 @@ async function run() {
       }
     }
 
-    // Interactive checks on desktop index.html
+    // Interactive checks on desktop home route
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
     // 1. Hero social links right beside primary CTA
     assert.equal(
@@ -342,7 +383,7 @@ async function run() {
     expectingFormspreeError = false;
 
     // 4. Verify tasting reservation mailto CTA, copy button & Cafe Mehrrettich info
-    await page.goto(`${baseUrl}/pages/tasting.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseUrl}/tasting`, { waitUntil: 'networkidle' });
     const tastingMailto = await page.locator('.page-cta a.button').getAttribute('href');
     assert.ok(
       tastingMailto?.startsWith('mailto:mail@mehrrettich.de?'),
@@ -357,7 +398,7 @@ async function run() {
     assert.ok(copyFeedback?.includes('mail@mehrrettich.de'), 'Copy feedback not shown');
 
     if (screenshotDir) {
-      await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
       await page.locator('#pizzen').scrollIntoViewIfNeeded();
       await page.screenshot({
         path: path.join(screenshotDir, 'index-html--pizzen--desktop.png'),
@@ -371,7 +412,7 @@ async function run() {
       { name: 'mobile-short', width: 375, height: 667 },
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
       if (vp.name === 'mobile-short') {
         const h1Box = await page.locator('.hero-home h1').boundingBox();
@@ -438,9 +479,9 @@ async function run() {
       }
     }
 
-    // 6. Verify FAQ details toggle moved to pages/ablauf.html
+    // 6. Verify FAQ details toggle moved to /ablauf
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(`${baseUrl}/pages/ablauf.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseUrl}/ablauf`, { waitUntil: 'networkidle' });
     const faqCount = await page.locator('.faq-list details').count();
     assert.ok(faqCount >= 8, `Expected consolidated FAQ items on ablauf.html, got ${faqCount}`);
     const firstFaq = page.locator('.faq-list details').first();
@@ -468,9 +509,44 @@ async function run() {
     const sitemapRes = await page.request.get(`${baseUrl}/sitemap.xml`);
     assert.equal(sitemapRes.status(), 200, 'sitemap.xml missing');
     const sitemapBody = await sitemapRes.text();
-    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/pages/tasting.html'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/tasting'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/about'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/ablauf'));
 
-    passedChecks += 11;
+    // 8. Verify legacy URLs & fragment/tab links preserve /tasting, /about, /catering
+    for (const [oldPath, expectedLocation] of [
+      ['/tasting', null],
+      ['/tasting/', null],
+      ['/catering', '/'],
+      ['/pages/tasting.html', '/tasting'],
+      ['/impressum.html', '/impressum'],
+      ['/datenschutz.html', '/datenschutz'],
+    ]) {
+      const res = await page.request.get(`${baseUrl}${oldPath}`, { maxRedirects: 0 });
+      if (expectedLocation) {
+        assert.equal(res.status(), 301, `Expected 301 for legacy ${oldPath}`);
+        assert.equal(res.headers().location, expectedLocation);
+      } else {
+        assert.equal(res.status(), 200, `Expected 200 for ${oldPath}`);
+      }
+    }
+
+    await page.goto(`${baseUrl}/?tab=tasting`, { waitUntil: 'networkidle' });
+    assert.equal(
+      new URL(page.url()).pathname,
+      '/tasting',
+      'Legacy ?tab=tasting did not route to /tasting'
+    );
+
+    await page.goto('about:blank');
+    await page.goto(`${baseUrl}/#tasting`, { waitUntil: 'networkidle' });
+    assert.equal(
+      new URL(page.url()).pathname,
+      '/tasting',
+      'Legacy /#tasting did not route to /tasting'
+    );
+
+    passedChecks += 19;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);

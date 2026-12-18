@@ -1,4 +1,32 @@
 (() => {
+  const handleLegacyHomeRoutes = () => {
+    const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (normalizedPath !== '/' && normalizedPath !== '/index.html') return false;
+
+    const queryTab = new URLSearchParams(window.location.search).get('tab')?.toLowerCase() || '';
+    const hashSlug = window.location.hash.replace(/^#/, '').toLowerCase();
+    const legacySlug = queryTab || hashSlug;
+
+    if (legacySlug === 'tasting') {
+      window.location.replace('/tasting');
+      return true;
+    }
+    if (legacySlug === 'about' || legacySlug === 'about-us' || legacySlug === 'about-me') {
+      window.location.replace('/about');
+      return true;
+    }
+    if (legacySlug === 'rezepte' || legacySlug === 'recipes') {
+      window.history.replaceState(null, '', '/#pizzen');
+      document.querySelector('#pizzen')?.scrollIntoView();
+    } else if (legacySlug === 'catering') {
+      window.history.replaceState(null, '', '/');
+    }
+    return false;
+  };
+
+  if (handleLegacyHomeRoutes()) return;
+  window.addEventListener('hashchange', handleLegacyHomeRoutes);
+
   const year = String(new Date().getFullYear());
   document.querySelectorAll('.year').forEach((item) => {
     item.textContent = year;

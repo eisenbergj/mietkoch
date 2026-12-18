@@ -6,27 +6,27 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://teigtraum-tuebingen.de/pages/tasting.html</loc>
+    <loc>https://teigtraum-tuebingen.de/tasting</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://teigtraum-tuebingen.de/pages/ueber-jan.html</loc>
+    <loc>https://teigtraum-tuebingen.de/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://teigtraum-tuebingen.de/pages/ablauf.html</loc>
+    <loc>https://teigtraum-tuebingen.de/ablauf</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://teigtraum-tuebingen.de/pages/impressum.html</loc>
+    <loc>https://teigtraum-tuebingen.de/impressum</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://teigtraum-tuebingen.de/pages/datenschutz.html</loc>
+    <loc>https://teigtraum-tuebingen.de/datenschutz</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
