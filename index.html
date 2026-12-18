@@ -61,12 +61,20 @@
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
     <header class="site-header">
       <a class="logo-link" href="index.html" aria-label="Teigtraum Startseite">
-        <img
-          src="assets/images/teigtraum-logo.png"
-          alt="Teigtraum Pizza Catering"
-          width="900"
-          height="329"
-        />
+        <picture>
+          <source
+            media="(max-width: 650px)"
+            srcset="assets/images/teigtraum-logo-compact.png"
+            width="900"
+            height="173"
+          />
+          <img
+            src="assets/images/teigtraum-logo.png"
+            alt="Teigtraum Pizza Catering"
+            width="900"
+            height="329"
+          />
+        </picture>
       </a>
       <nav aria-label="Hauptnavigation">
         <a href="index.html" aria-current="page">Home</a>
