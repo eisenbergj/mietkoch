@@ -98,6 +98,6 @@ jobs:
           set net:max-retries 2
           set net:reconnect-interval-base 3
           $MKDIR_CMD
-          mirror -R --delete --verbose --parallel=2 dist-deploy "$REMOTE_CLEAN"
+          mirror -R --delete --verbose --parallel=2 --exclude-glob "handout/" --exclude-glob "handout/**" --exclude-glob "wordpress/" --exclude-glob "wordpress/**" --exclude "nkjfe83mna2.html" dist-deploy "$REMOTE_CLEAN"
           bye
           EOF

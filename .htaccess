@@ -1,6 +1,6 @@
 # Block access to VCS, config, test, and raw source directories
 <IfModule mod_authz_core.c>
-  <FilesMatch "^\.(git|gitignore|editorconfig|prettierrc|stylelintrc|htmlvalidate|htaccess)">
+  <FilesMatch "^\.(git|gitignore|editorconfig|prettierrc|stylelintrc|htmlvalidate|htaccess|env)">
     Require all denied
   </FilesMatch>
   <FilesMatch "^(package(-lock)?\.json|eslint\.config\.mjs|README\.md)$">
