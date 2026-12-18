@@ -546,7 +546,24 @@ async function run() {
       'Legacy /#tasting did not route to /tasting'
     );
 
-    passedChecks += 19;
+    // 9. Verify stylesheets & images load cleanly via trailing slash AND direct file:// preview
+    await page.goto(`${baseUrl}/tasting/`, { waitUntil: 'networkidle' });
+    const tastingBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    assert.notEqual(tastingBg, 'rgba(0, 0, 0, 0)', 'CSS failed on /tasting/');
+
+    const fileIndexUrl = `file:///${path.join(ROOT_DIR, 'index.html').replace(/\\/g, '/')}`;
+    await page.goto(fileIndexUrl, { waitUntil: 'load' });
+    const fileIndexBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    assert.notEqual(fileIndexBg, 'rgba(0, 0, 0, 0)', 'CSS failed on file:// index.html');
+
+    const fileTastingUrl = `file:///${path.join(ROOT_DIR, 'pages/tasting.html').replace(/\\/g, '/')}`;
+    await page.goto(fileTastingUrl, { waitUntil: 'load' });
+    const fileTastingBg = await page.evaluate(
+      () => getComputedStyle(document.body).backgroundColor
+    );
+    assert.notEqual(fileTastingBg, 'rgba(0, 0, 0, 0)', 'CSS failed on file:// pages/tasting.html');
+
+    passedChecks += 22;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);
