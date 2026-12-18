@@ -735,25 +735,25 @@ textarea {
 .process {
   padding-block: 5px 35px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 .process article {
   min-width: 0;
-  padding: 21px 20px 24px;
+  padding: 20px 18px 22px;
   border-top: 3px solid var(--rust);
   background: var(--paper);
 }
 .process h2 {
   margin: 0 0 10px;
   color: var(--green);
-  font-size: 1.4rem;
+  font-size: clamp(1.18rem, 1.45vw, 1.32rem);
   line-height: 1.2;
 }
 .process p {
   margin: 0;
   color: #514b40;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 .process-gallery {
@@ -1002,6 +1002,13 @@ textarea {
   }
 }
 
+@media (max-width: 1020px) and (min-width: 651px) {
+  .process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
 @media (max-width: 880px) and (min-width: 651px) {
   .site-header {
     padding-inline: 22px;
@@ -1035,8 +1042,8 @@ textarea {
     padding-block: 56px 72px;
   }
   .process {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
   .process-gallery img {
     aspect-ratio: 3 / 4;
@@ -1138,16 +1145,16 @@ textarea {
   }
   .hero-home .hero-portrait {
     order: 3;
-    width: min(100%, 380px);
+    width: min(100%, 360px);
     height: auto;
     min-height: 0;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     margin: 0 auto 18px;
     border-radius: 3px;
   }
   .hero-home .hero-portrait img {
     min-height: 0;
-    object-position: 48% 28%;
+    object-position: 50% 50%;
   }
   .why-teigtraum {
     padding-block: 56px;
@@ -1315,6 +1322,26 @@ textarea {
     display: inline-flex;
     align-items: center;
     font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 365px) {
+  .site-header {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .logo-link img {
+    width: 56px;
+  }
+  .site-header nav {
+    gap: 5px;
+  }
+  .site-header nav a {
+    font-size: 0.64rem;
+  }
+  .site-header nav .nav-cta {
+    padding: 0 6px;
+    font-size: 0.64rem;
   }
 }
 
