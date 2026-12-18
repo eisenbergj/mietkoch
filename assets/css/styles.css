@@ -156,11 +156,11 @@ h2 em {
 .hero-home {
   width: 100%;
   max-width: none;
-  min-height: calc(100svh - 96px);
+  min-height: clamp(480px, calc(100svh - 96px), min(760px, 62vw));
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
 }
@@ -169,7 +169,7 @@ h2 em {
   max-width: none;
   align-self: center;
   padding: clamp(32px, 6vh, 68px) clamp(28px, 3vw, 56px) clamp(32px, 6vh, 68px)
-    clamp(36px, 10.5vw, 190px);
+    clamp(36px, 8vw, 150px);
 }
 .hero-home .eyebrow {
   margin-bottom: 20px;
@@ -260,7 +260,7 @@ h2 em {
 }
 .hero-portrait {
   width: 100%;
-  min-height: calc(100svh - 96px);
+  min-height: inherit;
   height: auto;
   margin: 0;
   position: relative;
@@ -273,7 +273,7 @@ h2 em {
   height: 100%;
   min-height: inherit;
   object-fit: cover;
-  object-position: 58% 35%;
+  object-position: 48% 30%;
 }
 
 /* Startseiten-Inhalte */
@@ -646,9 +646,30 @@ textarea {
 }
 .subpage-copy .hero-intro {
   max-width: 620px;
-  color: #454034;
-  font-size: 1.13rem;
-  line-height: 1.7;
+  margin: 0 0 18px;
+  color: #2f332c;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.about-intro-story {
+  max-width: 620px;
+  display: grid;
+  gap: 14px;
+}
+.about-intro-story p {
+  margin: 0;
+  color: #4d473b;
+  font-size: 1.03rem;
+  line-height: 1.75;
+}
+.story-quote {
+  max-width: 620px;
+  margin: 22px 0 0;
+  padding: 10px 0 10px 16px;
+  border-left: 3px solid var(--rust);
+  color: var(--rust-dark);
+  font: italic 500 1.28rem/1.4 var(--serif);
 }
 .about-photo-frame {
   position: relative;
@@ -996,8 +1017,8 @@ textarea {
     font-size: 0.82rem;
   }
   .hero-home {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    min-height: clamp(540px, 72svh, 740px);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    min-height: clamp(460px, 58svh, min(640px, 72vw));
   }
   .hero-portrait {
     min-height: inherit;
@@ -1117,15 +1138,16 @@ textarea {
   }
   .hero-home .hero-portrait {
     order: 3;
-    width: 100%;
-    height: min(48svh, 400px);
-    min-height: 270px;
-    margin-bottom: 18px;
+    width: min(100%, 380px);
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    margin: 0 auto 18px;
     border-radius: 3px;
   }
   .hero-home .hero-portrait img {
     min-height: 0;
-    object-position: 58% 35%;
+    object-position: 48% 28%;
   }
   .why-teigtraum {
     padding-block: 56px;
