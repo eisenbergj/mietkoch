@@ -61,7 +61,7 @@ npm run check
 
 ## Automatisches SFTP-Deployment (SpeedIT Solutions)
 
-Der Workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) prüft bei jedem Push auf `main` zuerst alle Format-, Lint- und E2E-Tests (`quality`) und lädt anschließend ausschließlich die produktiven Website-Dateien (`index.html`, `pages/`, `assets/`, `robots.txt`, `sitemap.xml`, `.htaccess`) per `lftp` (SFTP) auf den Webserver hoch.
+Der Workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) prüft bei jedem Push auf `master` zuerst alle Format-, Lint- und E2E-Tests (`quality`) und lädt anschließend ausschließlich die produktiven Website-Dateien (`index.html`, `pages/`, `assets/`, `robots.txt`, `sitemap.xml`, `.htaccess`) per `lftp` (SFTP) auf den Webserver hoch.
 
 ### Erforderliche GitHub-Repository-Secrets
 
@@ -77,8 +77,7 @@ In GitHub unter **Settings → Secrets and variables → Actions → New reposit
 
 ## Offene Punkte & nächste TODOs
 
-- **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab 20 Personen`), Ofen-/Technikdaten, Preismodell (`ab 9 € pro Pizza`), Anfahrtsradius (`ca. 30 km`) und Rückmeldezeit bei Bedarf aktualisieren.
-- **Doppelte Inhalte & Seitenabgrenzung entscheiden:** Foto `jan-teig.jpg`, „Pizza zum Teilen“, „Ab 9 €“ sowie Textübergänge zwischen Startseite, „Über Jan“ und „Ablauf & FAQ“ konsolidieren.
+- **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab 20 Personen`), Ofen-/Technikdaten, Preismodell (`ab 25 € pro Person`), Anfahrtsradius (`ca. 50 km`) und Rückmeldezeit bei Bedarf aktualisieren.
 - **Google-Maps-Sterne live anbinden (optional):** Falls eine automatische Live-Bewertung gewünscht ist, Google Places API (inkl. kleinem Server-Proxy oder Build-Job) ergänzen.
 - **Rechtliche Endabnahme:** Aufbewahrungs- und Löschfristen für Anfrage-E-Mails konkretisieren und Impressum/Datenschutz final prüfen lassen.
-- **Live-Schaltung (wenn bereit):** Branch `Jan` in `main` mergen/pushen, damit GitHub Actions per SFTP auf SpeedIT Solutions deployt.
+- **Live-Schaltung:** Push auf `master` triggert den SFTP-Deploy über GitHub Actions auf SpeedIT Solutions.
