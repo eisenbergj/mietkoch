@@ -511,20 +511,28 @@ textarea {
   background: var(--paper);
   box-shadow: var(--shadow);
 }
+.menu-card > picture {
+  display: block;
+  padding: 14px 14px 0;
+  background: #f2e8d5;
+}
 .menu-card > img,
 .menu-card > picture > img {
   width: 100%;
-  height: 390px;
-  object-fit: cover;
-  object-position: center 54%;
+  height: 440px;
+  object-fit: contain;
 }
 .menu-card-copy {
   padding: 23px 26px 28px;
 }
-.menu-card-copy h2 {
+.menu-card-copy h2,
+.menu-card-copy h3 {
   margin: 0 0 10px;
   color: var(--green);
+  font-family: var(--serif);
   font-size: 2.4rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
   line-height: 1.1;
 }
 .menu-card-copy > p:not(.eyebrow) {
@@ -1034,10 +1042,13 @@ textarea {
     grid-template-columns: 1fr;
     gap: 17px;
   }
+  .menu-card > picture {
+    padding: 10px 10px 0;
+  }
   .menu-card > img,
   .menu-card > picture > img {
     height: auto;
-    aspect-ratio: 1.12;
+    max-height: 420px;
   }
   .menu-card-copy {
     padding: 20px;
