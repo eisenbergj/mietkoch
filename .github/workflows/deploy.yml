@@ -1,0 +1,81 @@
+name: Deploy SFTP
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run format, lint, and E2E checks
+        run: npm run check
+
+  deploy:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check SFTP configuration
+        id: sftp_check
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+        run: |
+          if [ -z "$SFTP_HOST" ] || [ -z "$SFTP_USERNAME" ]; then
+            echo "::warning::SFTP_HOST or SFTP_USERNAME secret is not set. Skipping SFTP upload."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stage production files
+        if: steps.sftp_check.outputs.configured == 'true'
+        run: |
+          mkdir -p dist-deploy
+          cp index.html robots.txt sitemap.xml .htaccess dist-deploy/
+          cp -r assets pages dist-deploy/
+
+      - name: Install lftp
+        if: steps.sftp_check.outputs.configured == 'true'
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Upload via SFTP to SpeedIT Solutions
+        if: steps.sftp_check.outputs.configured == 'true'
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT || '22' }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR || '/' }}
+        run: |
+          lftp -u "$SFTP_USERNAME","$SFTP_PASSWORD" -p "$SFTP_PORT" "sftp://$SFTP_HOST" <<EOF
+          set sftp:auto-confirm yes
+          set net:timeout 20
+          set net:max-retries 2
+          mkdir -p "$SFTP_REMOTE_DIR"
+          mirror -R --delete --verbose --parallel=2 dist-deploy "$SFTP_REMOTE_DIR"
+          bye
+          EOF

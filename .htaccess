@@ -1,3 +1,75 @@
-<Files ~ "^\.git">
-  Deny from all
-</Files>
+# Block access to VCS, config, test, and raw source directories
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.(git|gitignore|editorconfig|prettierrc|stylelintrc|htmlvalidate|htaccess)">
+    Require all denied
+  </FilesMatch>
+  <FilesMatch "^(package(-lock)?\.json|eslint\.config\.mjs|README\.md)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+RedirectMatch 404 ^/(\.git|\.github|node_modules|raw-assets|tests)/
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Direkte Aufrufe der physischen HTML-Pfade sauber auf die Kurz-URLs umleiten (THE_REQUEST verhindert Endlosschleifen)
+  RewriteCond %{THE_REQUEST} \s/+pages/tasting\.html[\s?] [NC]
+  RewriteRule ^pages/tasting\.html$ /tasting [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+pages/ueber-jan\.html[\s?] [NC]
+  RewriteRule ^pages/ueber-jan\.html$ /about [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+pages/ablauf\.html[\s?] [NC]
+  RewriteRule ^pages/ablauf\.html$ /ablauf [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+pages/impressum\.html[\s?] [NC]
+  RewriteRule ^pages/impressum\.html$ /impressum [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+pages/datenschutz\.html[\s?] [NC]
+  RewriteRule ^pages/datenschutz\.html$ /datenschutz [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+pages/pizza\.html[\s?] [NC]
+  RewriteRule ^pages/pizza\.html$ /#pizzen [R=301,NE,L]
+
+  RewriteCond %{THE_REQUEST} \s/+impressum\.html[\s?] [NC]
+  RewriteRule ^impressum\.html$ /impressum [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+datenschutz\.html[\s?] [NC]
+  RewriteRule ^datenschutz\.html$ /datenschutz [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+
+  # Alte Website-Routen erhalten & auf die passenden Bereiche weiterleiten
+  RewriteRule ^catering/?$ / [R=301,L]
+  RewriteRule ^catering_en/?$ / [R=301,L]
+  RewriteRule ^tasting_en/?$ /tasting [R=301,L]
+  RewriteRule ^about_en/?$ /about [R=301,L]
+  RewriteRule ^(rezepte|recipes)/?$ /#pizzen [R=301,NE,L]
+  RewriteRule ^ueber-jan/?$ /about [R=301,L]
+
+  # Kanonische Kurz-URLs intern (HTTP 200) auf die statischen Dateien abbilden
+  RewriteRule ^tasting/?$ /pages/tasting.html [L]
+  RewriteRule ^about/?$ /pages/ueber-jan.html [L]
+  RewriteRule ^ablauf/?$ /pages/ablauf.html [L]
+  RewriteRule ^impressum/?$ /pages/impressum.html [L]
+  RewriteRule ^datenschutz/?$ /pages/datenschutz.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>
