@@ -8,11 +8,11 @@
     const legacySlug = queryTab || hashSlug;
 
     if (legacySlug === 'tasting') {
-      window.location.replace('/tasting');
+      window.location.replace('pages/tasting.html');
       return true;
     }
     if (legacySlug === 'about' || legacySlug === 'about-us' || legacySlug === 'about-me') {
-      window.location.replace('/about');
+      window.location.replace('pages/ueber-jan.html');
       return true;
     }
     if (legacySlug === 'rezepte' || legacySlug === 'recipes') {

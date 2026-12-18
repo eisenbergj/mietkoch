@@ -5,7 +5,15 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT_DIR = path.resolve('.');
-const PAGES = ['/', '/tasting', '/about', '/ablauf', '/impressum', '/datenschutz'];
+const PLAIN_PAGES = [
+  '/index.html',
+  '/pages/tasting.html',
+  '/pages/ueber-jan.html',
+  '/pages/ablauf.html',
+  '/pages/impressum.html',
+  '/pages/datenschutz.html',
+];
+const CLEAN_PAGES = ['/', '/tasting', '/about', '/ablauf', '/impressum', '/datenschutz'];
 
 const REWRITE_ROUTES = {
   '/': 'index.html',
@@ -67,18 +75,19 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
 };
 
-function startStaticServer() {
+function startStaticServer({ useRewrites = false } = {}) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
-      if (REDIRECT_ROUTES[requestPath]) {
+      if (useRewrites && REDIRECT_ROUTES[requestPath]) {
         res.writeHead(301, { Location: REDIRECT_ROUTES[requestPath] });
         res.end();
         return;
       }
 
-      const mappedPath = REWRITE_ROUTES[requestPath];
-      const relativePath = mappedPath || requestPath.replace(/^\/+/, '');
+      const mappedPath = useRewrites ? REWRITE_ROUTES[requestPath] : null;
+      const defaultPath = requestPath === '/' ? 'index.html' : requestPath.replace(/^\/+/, '');
+      const relativePath = mappedPath || defaultPath;
       const fullPath = path.resolve(ROOT_DIR, relativePath);
 
       if (!fullPath.startsWith(ROOT_DIR + path.sep) && fullPath !== ROOT_DIR) {
@@ -144,7 +153,10 @@ async function verifyInternalLinks(page, baseUrl) {
 }
 
 async function run() {
-  const { server, baseUrl } = await startStaticServer();
+  const { server: plainServer, baseUrl: plainUrl } = await startStaticServer({
+    useRewrites: false,
+  });
+  const { server: apacheServer, baseUrl } = await startStaticServer({ useRewrites: true });
   const executablePath = resolveBrowserExecutable();
   const browser = await chromium.launch({
     headless: true,
@@ -188,7 +200,17 @@ async function run() {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-      for (const route of PAGES) {
+      for (const route of PLAIN_PAGES) {
+        const targetUrl = `${plainUrl}${route}`;
+        const response = await page.goto(targetUrl, { waitUntil: 'networkidle' });
+        assert.equal(response?.status(), 200, `Failed to load ${route} on plain static server`);
+
+        if (viewport.name === 'desktop') {
+          await verifyInternalLinks(page, plainUrl);
+        }
+      }
+
+      for (const route of CLEAN_PAGES) {
         const targetUrl = `${baseUrl}${route}`;
         const response = await page.goto(targetUrl, { waitUntil: 'networkidle' });
         assert.equal(response?.status(), 200, `Failed to load ${route}`);
@@ -546,24 +568,45 @@ async function run() {
       'Legacy /#tasting did not route to /tasting'
     );
 
-    // 9. Verify stylesheets & images load cleanly via trailing slash AND direct file:// preview
-    await page.goto(`${baseUrl}/tasting/`, { waitUntil: 'networkidle' });
-    const tastingBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.notEqual(tastingBg, 'rgba(0, 0, 0, 0)', 'CSS failed on /tasting/');
-
+    // 9. Verify real click navigation under file:// (catches root-slash 404s like href="/tasting")
     const fileIndexUrl = `file:///${path.join(ROOT_DIR, 'index.html').replace(/\\/g, '/')}`;
     await page.goto(fileIndexUrl, { waitUntil: 'load' });
-    const fileIndexBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.notEqual(fileIndexBg, 'rgba(0, 0, 0, 0)', 'CSS failed on file:// index.html');
-
-    const fileTastingUrl = `file:///${path.join(ROOT_DIR, 'pages/tasting.html').replace(/\\/g, '/')}`;
-    await page.goto(fileTastingUrl, { waitUntil: 'load' });
-    const fileTastingBg = await page.evaluate(
-      () => getComputedStyle(document.body).backgroundColor
+    assert.notEqual(
+      await page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+      'rgba(0, 0, 0, 0)',
+      'CSS failed on file:// index.html'
     );
-    assert.notEqual(fileTastingBg, 'rgba(0, 0, 0, 0)', 'CSS failed on file:// pages/tasting.html');
 
-    passedChecks += 22;
+    for (const [selector, expectedEnding] of [
+      ['header nav a:has-text("Tasting")', '/pages/tasting.html'],
+      ['header nav a:has-text("Über mich")', '/pages/ueber-jan.html'],
+      ['header nav a:has-text("Ablauf")', '/pages/ablauf.html'],
+      ['footer a:has-text("Impressum")', '/pages/impressum.html'],
+      ['footer a:has-text("Datenschutz")', '/pages/datenschutz.html'],
+      ['header nav a:has-text("Home")', '/index.html'],
+    ]) {
+      await page.locator(selector).click();
+      await page.waitForLoadState('load');
+      assert.ok(
+        page.url().startsWith('file://') && page.url().endsWith(expectedEnding),
+        `file:// click "${selector}" landed on unexpected URL: ${page.url()}`
+      );
+      const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      assert.notEqual(bg, 'rgba(0, 0, 0, 0)', `CSS missing after clicking ${selector}`);
+    }
+
+    // Also test trailing slash /tasting/ on Apache rewrite server + link click back to /ablauf
+    await page.goto(`${baseUrl}/tasting/`, { waitUntil: 'networkidle' });
+    assert.notEqual(
+      await page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+      'rgba(0, 0, 0, 0)',
+      'CSS failed on /tasting/'
+    );
+    await page.locator('header nav a:has-text("Ablauf")').click();
+    await page.waitForLoadState('networkidle');
+    assert.equal(new URL(page.url()).pathname, '/ablauf');
+
+    passedChecks += 30;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);
@@ -572,7 +615,8 @@ async function run() {
     console.log(`All ${passedChecks} E2E viewport, link, and interaction checks passed.`);
   } finally {
     await browser.close();
-    server.close();
+    plainServer.close();
+    apacheServer.close();
   }
 }
 
