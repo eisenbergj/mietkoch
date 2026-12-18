@@ -49,7 +49,11 @@
           "addressLocality": "Tübingen",
           "addressCountry": "DE"
         },
-        "sameAs": ["https://www.instagram.com/teigtraumtuebingen"]
+        "sameAs": [
+          "https://www.instagram.com/teigtraumtuebingen",
+          "https://share.google/AB7trjV4m7XwUGfRn",
+          "https://g.page/r/Cb_NcAsLOYdNEBM/review"
+        ]
       }
     </script>
   </head>
@@ -256,7 +260,12 @@
           </p>
           <a class="text-link" href="pages/ablauf.html">So läuft das Catering ab</a>
         </div>
-        <form class="inquiry-form" id="inquiry-form">
+        <form
+          class="inquiry-form"
+          id="inquiry-form"
+          action="https://formspree.io/f/xkovonjl"
+          method="POST"
+        >
           <p class="form-heading">Lass uns deine Feier planen</p>
           <p class="form-intro">
             Schreib mir kurz die Eckdaten. Ich prüfe meinen Kalender und melde mich persönlich bei
@@ -271,37 +280,38 @@
             required
             placeholder="Vor- und Nachname"
           />
-          <fieldset class="contact-fields">
-            <legend>E-Mail oder Telefonnummer <span aria-hidden="true">*</span></legend>
-            <label for="email">E-Mail-Adresse</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder="du@beispiel.de"
-            />
-            <label for="phone">Telefonnummer</label>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              autocomplete="tel"
-              placeholder="Für einen Rückruf"
-            />
-            <small>Bitte gib mindestens eine Kontaktmöglichkeit an.</small>
-          </fieldset>
+          <label for="contact"
+            >E-Mail-Adresse oder Telefonnummer <span aria-hidden="true">*</span></label
+          >
+          <input
+            id="contact"
+            name="contact"
+            type="text"
+            autocomplete="email"
+            required
+            aria-describedby="contact-hint"
+            placeholder="name@beispiel.de oder +49 170 1234567"
+          />
+          <small class="field-hint" id="contact-hint" aria-live="polite"
+            >Gib entweder eine E-Mail-Adresse oder eine Telefonnummer an.</small
+          >
           <label for="date">Wunschdatum <span aria-hidden="true">*</span></label>
           <input id="date" name="date" type="date" required />
-          <label for="location">Ort der Feier <span aria-hidden="true">*</span></label>
+          <label for="location"
+            >Ort der Feier (PLZ oder Stadt) <span aria-hidden="true">*</span></label
+          >
           <input
             id="location"
             name="location"
             type="text"
             autocomplete="postal-code"
             required
-            placeholder="PLZ und Stadt"
+            aria-describedby="location-hint"
+            placeholder="z. B. 72070 oder Tübingen"
           />
+          <small class="field-hint" id="location-hint" aria-live="polite"
+            >5-stellige PLZ wird automatisch erkannt – oder direkt die Stadt eingeben.</small
+          >
           <label for="guests"
             >Wie viele Gäste erwartet ihr? <span aria-hidden="true">*</span></label
           >
@@ -320,12 +330,23 @@
             rows="3"
             placeholder="Anlass, vegetarische Wünsche oder Fragen …"
           ></textarea>
-          <button class="button button-dark submit-button" type="submit">
-            Unverbindliche Anfrage vorbereiten <span aria-hidden="true">↗</span>
-          </button>
-          <p class="form-hint">
-            Dein Mailprogramm öffnet eine vorbereitete Nachricht. Du prüfst und sendest selbst.
+          <div class="honeypot-field" aria-hidden="true">
+            <label for="honeypot_phone">Bitte dieses Feld leer lassen</label>
+            <input
+              id="honeypot_phone"
+              name="honeypot_phone"
+              type="text"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+          <p class="form-privacy">
+            Mit dem Absenden erklärst du dich mit der Verarbeitung deiner Angaben gemäß unserer
+            <a href="pages/datenschutz.html">Datenschutzerklärung</a> einverstanden.
           </p>
+          <button class="button button-dark submit-button" type="submit">
+            Unverbindliche Anfrage absenden <span aria-hidden="true">↗</span>
+          </button>
           <div class="form-result" id="form-result" role="status" aria-live="polite" hidden></div>
         </form>
       </section>
@@ -333,15 +354,26 @@
     <footer class="site-footer">
       <div class="footer-top">
         <a class="footer-wordmark" href="index.html">Teigtraum</a>
-        <a
-          class="instagram-link"
-          href="https://www.instagram.com/teigtraumtuebingen"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Teigtraum auf Instagram"
-        >
-          Instagram ↗
-        </a>
+        <div class="footer-links">
+          <a
+            class="footer-action instagram-link"
+            href="https://www.instagram.com/teigtraumtuebingen"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Teigtraum auf Instagram"
+          >
+            Instagram ↗
+          </a>
+          <a
+            class="footer-action maps-link"
+            href="https://share.google/AB7trjV4m7XwUGfRn"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Teigtraum auf Google Maps"
+          >
+            Google Maps ↗
+          </a>
+        </div>
       </div>
       <div class="footer-bottom">
         <span>© <span class="year">2026</span> Teigtraum · Jan</span>

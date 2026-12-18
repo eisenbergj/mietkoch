@@ -125,9 +125,14 @@ async function run() {
     const consoleErrors = [];
     const pageErrors = [];
     const failedResponses = [];
+    let expectingFormspreeError = false;
 
     page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(`${page.url()}: ${msg.text()}`);
+      if (msg.type() === 'error') {
+        const text = msg.text();
+        if (expectingFormspreeError && text.includes('status of 500')) return;
+        consoleErrors.push(`${page.url()}: ${text}`);
+      }
     });
     page.on('pageerror', (err) => {
       pageErrors.push(`${page.url()}: ${err.message}`);
@@ -189,7 +194,7 @@ async function run() {
         const yearText = await page.locator('.year').first().textContent();
         assert.equal(yearText?.trim(), expectedYear, `Year mismatch on ${route}`);
 
-        // Verify internal links and footer Instagram profile on desktop pass
+        // Verify internal links, footer links, and canonical on desktop pass
         if (viewport.name === 'desktop') {
           await verifyInternalLinks(page, baseUrl);
           const instaHref = await page.locator('.instagram-link').getAttribute('href');
@@ -197,6 +202,12 @@ async function run() {
             instaHref,
             'https://www.instagram.com/teigtraumtuebingen',
             `Unexpected Instagram href on ${route}`
+          );
+          const mapsHref = await page.locator('.maps-link').getAttribute('href');
+          assert.equal(
+            mapsHref,
+            'https://share.google/AB7trjV4m7XwUGfRn',
+            `Unexpected Google Maps href on ${route}`
           );
           const canonicalHref = await page.locator('link[rel="canonical"]').getAttribute('href');
           assert.ok(
@@ -227,38 +238,76 @@ async function run() {
     await firstFaq.locator('summary').click();
     assert.notEqual(await firstFaq.getAttribute('open'), null, 'FAQ item did not open');
 
-    // 2. Inquiry form validation (missing email and phone)
-    await page.fill('#name', 'Max Mustermann');
-    await page.fill('#date', '2027-06-15');
-    await page.fill('#location', '72070 Tübingen');
-    await page.selectOption('#guests', '25–30');
-    await page.click('.submit-button');
+    // 2. Inquiry form XOR contact validation + smart PLZ/city scan
+    await page.route('https://api.zippopotam.us/de/*', async (route) => {
+      const zip = route.request().url().split('/').pop();
+      if (zip === '72070') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ places: [{ 'place name': 'Tübingen' }] }),
+        });
+        return;
+      }
+      await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+    });
 
-    const emailValidationMsg = await page.locator('#email').evaluate((el) => el.validationMessage);
-    assert.ok(
-      emailValidationMsg.includes('E-Mail-Adresse oder Telefonnummer'),
-      `Expected missing-contact validation message, got "${emailValidationMsg}"`
-    );
-    assert.equal(await page.locator('#form-result').isHidden(), true);
-
-    // 3. Inquiry form submission with valid email (mock location.href navigation safely)
-    await page.fill('#email', 'max@beispiel.de');
-    await page.evaluate(() => {
-      const form = document.querySelector('#inquiry-form');
-      form?.addEventListener('submit', () => {
-        // Prevent OS mail client popup during headless test
+    let formspreeCalls = 0;
+    let lastFormspreeBody = '';
+    await page.route('https://formspree.io/f/xkovonjl', async (route) => {
+      formspreeCalls += 1;
+      lastFormspreeBody = route.request().postData() || '';
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
       });
     });
 
-    await page.route('**/*', (route) => route.continue());
-    await page.click('.submit-button');
+    await page.fill('#name', 'Max Mustermann');
+    await page.fill('#date', '2027-06-15');
+    await page.selectOption('#guests', '25–30');
 
+    // Test PLZ auto-recognition for 72070
+    await page.fill('#location', '72070');
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#location');
+      return el && el.value === '72070 Tübingen';
+    });
+    assert.ok((await page.locator('#location-hint').textContent())?.includes('Tübingen'));
+
+    // Test invalid contact rejected (neither email nor valid phone)
+    await page.fill('#contact', 'nicht-gueltig');
+    await page.click('.submit-button');
+    const invalidContactMsg = await page.locator('#contact').evaluate((el) => el.validationMessage);
+    assert.ok(
+      invalidContactMsg.includes('E-Mail-Adresse') && invalidContactMsg.includes('Telefonnummer'),
+      `Expected XOR contact validation message, got "${invalidContactMsg}"`
+    );
+    assert.equal(formspreeCalls, 0);
+
+    // Test phone recognition
+    await page.fill('#contact', '+49 170 1234567');
+    assert.ok(
+      (await page.locator('#contact-hint').textContent())?.includes('Telefonnummer erkannt')
+    );
+
+    // Test email recognition + Formspree submission
+    await page.fill('#contact', 'max@beispiel.de');
+    assert.ok(
+      (await page.locator('#contact-hint').textContent())?.includes('E-Mail-Adresse erkannt')
+    );
+
+    await page.click('.submit-button');
     await page.waitForFunction(() => {
       const el = document.querySelector('#form-result');
       return el && !el.hidden && el.textContent.trim().length > 0;
     });
+    assert.equal(formspreeCalls, 1);
+    assert.ok(lastFormspreeBody.includes('max@beispiel.de'));
+    assert.ok(lastFormspreeBody.includes('72070'));
     const resultText = await page.locator('#form-result').textContent();
-    assert.ok(resultText?.includes('Mailprogramm'), 'Form result message not shown');
+    assert.ok(resultText?.includes('gelandet'), 'Formspree success message not shown');
 
     if (screenshotDir) {
       await page.locator('#anfrage').scrollIntoViewIfNeeded();
@@ -267,6 +316,26 @@ async function run() {
         fullPage: false,
       });
     }
+
+    // 3. Test Formspree network failure -> mailto fallback + direct city entry
+    expectingFormspreeError = true;
+    await page.unroute('https://formspree.io/f/xkovonjl');
+    await page.route('https://formspree.io/f/xkovonjl', async (route) => {
+      await route.fulfill({ status: 500, body: 'Server error' });
+    });
+    await page.fill('#name', 'Erika Musterfrau');
+    await page.fill('#contact', '+49 170 9876543');
+    await page.fill('#date', '2027-07-01');
+    await page.fill('#location', 'Reutlingen');
+    await page.selectOption('#guests', '31–50');
+    await page.click('.submit-button');
+    await page.waitForFunction(() => {
+      const link = document.querySelector('.form-result-fallback');
+      return Boolean(link);
+    });
+    const fallbackHref = await page.locator('.form-result-fallback').getAttribute('href');
+    assert.ok(fallbackHref?.startsWith('mailto:info@teigtraum-tuebingen.de?'));
+    expectingFormspreeError = false;
 
     // 4. Verify robots.txt and sitemap.xml exist and serve cleanly
     const robotsRes = await page.request.get(`${baseUrl}/robots.txt`);
@@ -279,7 +348,7 @@ async function run() {
     const sitemapBody = await sitemapRes.text();
     assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/pages/pizza.html'));
 
-    passedChecks += 5;
+    passedChecks += 8;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);

@@ -14,7 +14,7 @@ Website_TTT/
 │   │   └── styles.css          # Globales Stylesheet & Responsive Layout
 │   ├── images/                 # Web-optimierte Bilder (JPEG + WebP), Logo & Favicons
 │   └── js/
-│       └── script.js           # Jahreszahl, Datumsminimum & mailto-Anfrageformular
+│       └── script.js           # Jahreszahl, Datumsminimum, PLZ-Scan & Formspree-Formular
 ├── pages/
 │   ├── ablauf.html             # Ablauf, Ausstattung & FAQ
 │   ├── datenschutz.html        # Datenschutzerklärung
@@ -78,7 +78,6 @@ In GitHub unter **Settings → Secrets and variables → Actions → New reposit
 ## Offene Punkte & nächste TODOs
 
 - **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab ca. 25 Personen`), Ofen-/Technikdaten, Preismodell (`ab 9 € pro Pizza`), Anfahrtsradius und Rückmeldezeit bei Bedarf aktualisieren.
-- **Google-Maps- / Unternehmensprofil-Link:** Falls ein Google Business Profile oder Maps-Link gewünscht ist, URL ergänzen (im bisherigen Projekt `HomePage/pizzakurs` war kein Maps-Link vorhanden).
 - **`pizza-margherita.jpg` prüfen:** [assets/images/pizza-margherita.jpg](assets/images/pizza-margherita.jpg) liegt im Bilderordner, ist aber noch keiner Karte auf [pages/pizza.html](pages/pizza.html) zugewiesen.
-- **Anfrageformular (optional Formspree):** Aktuell öffnet das Formular eine vorbereitete `mailto:`-Nachricht; falls wieder Formspree (wie in `HomePage/pizzakurs`) gewünscht ist, Endpoint (`https://formspree.io/f/xkovonjl` oder eigener neuer Endpoint) anbinden und [pages/datenschutz.html](pages/datenschutz.html) entsprechend ergänzen.
 - **Rechtliche Endabnahme:** Aufbewahrungs- und Löschfristen für Anfrage-E-Mails konkretisieren und Impressum/Datenschutz final prüfen lassen.
+- **Live-Schaltung (wenn bereit):** Branch `relaunch` in `main` mergen/pushen, damit GitHub Actions per SFTP auf SpeedIT Solutions deployt.

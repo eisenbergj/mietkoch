@@ -437,39 +437,48 @@ textarea {
   min-height: 82px;
   resize: vertical;
 }
-.contact-fields {
-  min-width: 0;
-  margin: 13px 0 0;
-  padding: 0;
-  border: 0;
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
-.contact-fields legend {
-  margin-bottom: 7px;
-  padding: 0;
-  font-size: 0.84rem;
-  font-weight: 700;
-}
-.contact-fields label {
-  margin-top: 7px;
-}
-.contact-fields small {
+.field-hint {
   display: block;
   margin-top: 6px;
   color: #625b50;
   font-size: 0.78rem;
 }
+.field-hint[data-state='valid'] {
+  color: #234332;
+  font-weight: 700;
+}
+.field-hint[data-state='error'] {
+  color: var(--rust-dark);
+  font-weight: 700;
+}
 .optional {
   color: #61594c;
   font-weight: 400;
 }
+.form-privacy {
+  margin: 14px 0 0;
+  color: #5e574a;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.form-privacy a {
+  color: var(--rust-dark);
+  font-weight: 700;
+}
 .submit-button {
   width: 100%;
-  margin-top: 20px;
+  margin-top: 16px;
 }
-.form-hint {
-  margin: 11px 0 0;
-  color: #5e574a;
-  font-size: 0.78rem;
+.submit-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 .form-result {
   margin-top: 12px;
@@ -478,6 +487,17 @@ textarea {
   color: #234332;
   font-size: 0.9rem;
   font-weight: 700;
+}
+.form-result.is-error {
+  background: #fbe7e3;
+  color: #7a2614;
+}
+.form-result-fallback {
+  display: inline-block;
+  margin-top: 8px;
+  color: #7a2614;
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 
 /* Pizza-Seite */
@@ -825,9 +845,10 @@ textarea {
 .footer-top {
   padding-bottom: 25px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
+  gap: 16px 22px;
   border-bottom: 1px solid rgb(255, 255, 255, 0.22);
 }
 .footer-wordmark {
@@ -836,14 +857,21 @@ textarea {
   letter-spacing: 0.02em;
   text-decoration: none;
 }
-.instagram-link {
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.footer-action {
   padding: 10px 14px;
   border: 1px solid #e6c884;
   color: #fff;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
 }
-.instagram-link:hover {
+.footer-action:hover {
   background: #e6c884;
   color: var(--green-deep);
 }
@@ -1129,7 +1157,7 @@ textarea {
   .footer-wordmark {
     font-size: 1.5rem;
   }
-  .instagram-link {
+  .footer-action {
     padding: 8px 10px;
     font-size: 0.82rem;
   }
