@@ -215,6 +215,15 @@ h2 em {
 .button-dark:hover {
   background: #345943;
 }
+.button-outline {
+  border: 2px solid var(--green);
+  background: transparent;
+  color: var(--green);
+}
+.button-outline:hover {
+  background: var(--green);
+  color: #fff;
+}
 .text-link {
   font-weight: 700;
   text-decoration-thickness: 1px;
@@ -224,6 +233,30 @@ h2 em {
   margin: 14px 0 0;
   color: #625b50;
   font-size: 0.82rem;
+}
+.hero-social {
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: #514b40;
+  font-size: 0.84rem;
+}
+.hero-social-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.social-inline-link {
+  color: var(--rust-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.social-inline-link:hover {
+  color: var(--green);
 }
 .hero-portrait {
   width: 100%;
@@ -306,7 +339,7 @@ h2 em {
   padding-bottom: 0;
 }
 .faq-section {
-  padding-block: 83px 88px;
+  padding-block: 38px 64px;
 }
 .faq-section .section-heading {
   margin-bottom: 22px;
@@ -349,7 +382,7 @@ h2 em {
 
 /* Anfrageformular */
 .booking {
-  padding-block: 20px 96px;
+  padding-block: 76px 96px;
   display: grid;
   grid-template-columns: 0.85fr 1fr;
   align-items: start;
@@ -380,6 +413,22 @@ h2 em {
   color: #61594c;
   font-size: 0.88rem;
 }
+.direct-contact {
+  margin: 0 0 18px;
+  color: #4d473b;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+.direct-contact a {
+  color: var(--rust-dark);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.booking-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
 .inquiry-form {
   min-width: 0;
   padding: 27px;
@@ -396,6 +445,12 @@ h2 em {
   margin: 5px 0 17px;
   color: #5c5548;
   font-size: 0.9rem;
+}
+.form-required-note {
+  display: inline-block;
+  margin-left: 6px;
+  color: #61594c;
+  font-size: 0.82rem;
 }
 .inquiry-form label,
 .contact-fields label {
@@ -418,6 +473,10 @@ textarea {
 textarea {
   min-height: 82px;
   resize: vertical;
+}
+.inquiry-form [aria-invalid='true'] {
+  border-color: var(--rust-dark);
+  border-width: 2px;
 }
 .honeypot-field {
   position: absolute;
@@ -513,14 +572,14 @@ textarea {
 }
 .menu-card > picture {
   display: block;
-  padding: 14px 14px 0;
   background: #f2e8d5;
 }
 .menu-card > img,
 .menu-card > picture > img {
   width: 100%;
-  height: 440px;
-  object-fit: contain;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
 }
 .menu-card-copy {
   padding: 23px 26px 28px;
@@ -691,9 +750,10 @@ textarea {
 }
 .process-gallery img {
   width: 100%;
-  height: 280px;
+  height: auto;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center top;
 }
 .process-gallery figcaption {
   padding: 10px 3px 11px;
@@ -777,6 +837,29 @@ textarea {
 .page-cta p {
   max-width: 600px;
   color: #514b40;
+}
+.page-cta code {
+  padding: 1px 5px;
+  background: #eee3cf;
+  color: var(--green);
+  font-size: 0.95em;
+}
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.copy-feedback {
+  margin-top: 10px;
+  color: #234332;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.inline-link {
+  color: var(--rust-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
 }
 
 /* Rechtliche Seiten */
@@ -913,7 +996,11 @@ textarea {
     font-size: 0.82rem;
   }
   .hero-home {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    min-height: clamp(540px, 72svh, 740px);
+  }
+  .hero-portrait {
+    min-height: inherit;
   }
   .hero-home .hero-copy {
     padding-inline: 34px 25px;
@@ -921,12 +1008,17 @@ textarea {
   .hero-home h1 {
     font-size: clamp(2.65rem, 4.5vw, 3.8rem);
   }
+  .booking {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-block: 56px 72px;
+  }
   .process {
     grid-template-columns: 1fr;
     gap: 12px;
   }
   .process-gallery img {
-    height: 245px;
+    aspect-ratio: 3 / 4;
   }
   .requirements {
     grid-template-columns: 1fr;
@@ -936,67 +1028,104 @@ textarea {
 
 @media (max-width: 650px) {
   html {
-    scroll-padding-top: 115px;
+    scroll-padding-top: 76px;
   }
   .site-header {
     height: auto;
-    min-height: 0;
-    padding: 8px 15px;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 3px;
+    min-height: 58px;
+    padding: 6px 10px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
   }
   .logo-link img {
-    width: 150px;
+    width: clamp(64px, 18vw, 102px);
   }
   .site-header nav {
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 1px 13px;
+    width: auto;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: clamp(4px, 1.6vw, 12px);
   }
   .site-header nav a {
-    padding-block: 6px;
-    font-size: 0.76rem;
+    min-height: 44px;
+    padding: 6px 2px;
+    display: inline-flex;
+    align-items: center;
+    font-size: clamp(0.68rem, 2.75vw, 0.8rem);
+    white-space: nowrap;
   }
   .site-header nav .nav-cta {
-    padding: 0.42rem 0.65rem;
-    font-size: 0.76rem;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: clamp(0.68rem, 2.75vw, 0.8rem);
   }
   .section-wrap {
     width: min(100% - 36px, 520px);
   }
   .hero-home {
     min-height: 0;
+    padding: 28px 20px 26px;
     grid-template-columns: 1fr;
   }
   .hero-home .hero-copy {
-    padding: 34px 20px 27px;
+    display: contents;
   }
   .hero-home .eyebrow {
-    margin-bottom: 15px;
-    font-size: 0.66rem;
+    order: 1;
+    margin-bottom: 12px;
+    font-size: 0.75rem;
+  }
+  .button {
+    gap: 10px;
+    text-align: center;
   }
   .hero-home h1 {
-    margin-bottom: 17px;
-    font-size: clamp(2.9rem, 10.5vw, 4.4rem);
+    order: 2;
+    margin-bottom: 16px;
+    font-size: clamp(2.55rem, 10vw, 4rem);
   }
   .hero-home .hero-intro {
-    margin-bottom: 21px;
+    order: 4;
+    margin-bottom: 18px;
     font-size: 1rem;
   }
   .hero-actions {
-    align-items: flex-start;
-    gap: 16px;
+    order: 5;
+    align-items: center;
+    gap: 10px 18px;
+  }
+  .hero-actions .text-link,
+  .hero-social .social-inline-link,
+  .section-more,
+  .booking-links a,
+  .legal-page .text-link,
+  .menu-note a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .hero-microcopy {
+    order: 6;
+    margin-top: 12px;
+  }
+  .hero-social {
+    order: 7;
+    margin-top: 2px;
+    gap: 0 10px;
   }
   .hero-home .hero-portrait {
+    order: 3;
     width: 100%;
-    height: min(62svh, 590px);
-    min-height: 390px;
+    height: min(48svh, 400px);
+    min-height: 270px;
+    margin-bottom: 18px;
+    border-radius: 3px;
   }
   .hero-home .hero-portrait img {
     min-height: 0;
-    object-position: 58% 38%;
+    object-position: 58% 35%;
   }
   .why-teigtraum {
     padding-block: 56px;
@@ -1010,7 +1139,7 @@ textarea {
     padding-block: 54px;
   }
   .faq-section {
-    padding-block: 54px 60px;
+    padding-block: 30px 44px;
   }
   .faq-list summary {
     padding-block: 15px;
@@ -1023,7 +1152,7 @@ textarea {
   .booking {
     grid-template-columns: 1fr;
     gap: 28px;
-    padding-block: 8px 62px;
+    padding-block: 52px 62px;
   }
   .booking h2 {
     font-size: 3rem;
@@ -1043,12 +1172,13 @@ textarea {
     gap: 17px;
   }
   .menu-card > picture {
-    padding: 10px 10px 0;
+    padding: 0;
   }
   .menu-card > img,
   .menu-card > picture > img {
     height: auto;
-    max-height: 420px;
+    aspect-ratio: 1 / 1;
+    max-height: none;
   }
   .menu-card-copy {
     padding: 20px;
@@ -1104,8 +1234,8 @@ textarea {
   }
   .process-gallery img {
     height: auto;
-    aspect-ratio: 1.2;
-    object-position: center 40%;
+    aspect-ratio: 3 / 4;
+    object-position: center top;
   }
   .requirements {
     grid-template-columns: 1fr;
@@ -1143,20 +1273,26 @@ textarea {
     font-size: 1.5rem;
   }
   .footer-action {
-    padding: 8px 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
     font-size: 0.82rem;
   }
   .footer-bottom {
-    align-items: flex-start;
+    align-items: center;
     gap: 13px;
     flex-wrap: wrap;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
   }
   .footer-bottom div {
     gap: 13px;
   }
   .footer-bottom a {
-    font-size: 0.76rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
   }
 }
 

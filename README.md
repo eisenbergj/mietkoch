@@ -77,7 +77,8 @@ In GitHub unter **Settings → Secrets and variables → Actions → New reposit
 
 ## Offene Punkte & nächste TODOs
 
-- **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab ca. 25 Personen`), Ofen-/Technikdaten, Preismodell (`ab 9 € pro Pizza`), Anfahrtsradius und Rückmeldezeit bei Bedarf aktualisieren.
-- **`pizza-margherita.jpg` prüfen:** [assets/images/pizza-margherita.jpg](assets/images/pizza-margherita.jpg) liegt im Bilderordner, ist aber aktuell noch keiner Karte zugewiesen.
+- **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab 20 Personen`), Ofen-/Technikdaten, Preismodell (`ab 9 € pro Pizza`), Anfahrtsradius (`ca. 30 km`) und Rückmeldezeit bei Bedarf aktualisieren.
+- **Doppelte Inhalte & Seitenabgrenzung entscheiden:** Foto `jan-teig.jpg`, „Pizza zum Teilen“, „Ab 9 €“ sowie Textübergänge zwischen Startseite, „Über Jan“ und „Ablauf & FAQ“ konsolidieren.
+- **Google-Maps-Sterne live anbinden (optional):** Falls eine automatische Live-Bewertung gewünscht ist, Google Places API (inkl. kleinem Server-Proxy oder Build-Job) ergänzen.
 - **Rechtliche Endabnahme:** Aufbewahrungs- und Löschfristen für Anfrage-E-Mails konkretisieren und Impressum/Datenschutz final prüfen lassen.
-- **Live-Schaltung (wenn bereit):** Branch `relaunch` in `main` mergen/pushen, damit GitHub Actions per SFTP auf SpeedIT Solutions deployt.
+- **Live-Schaltung (wenn bereit):** Branch `Jan` in `main` mergen/pushen, damit GitHub Actions per SFTP auf SpeedIT Solutions deployt.

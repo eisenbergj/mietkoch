@@ -232,11 +232,15 @@ async function run() {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
 
-    // 1. FAQ details toggle
-    const firstFaq = page.locator('.faq-list details').first();
-    assert.equal(await firstFaq.getAttribute('open'), null);
-    await firstFaq.locator('summary').click();
-    assert.notEqual(await firstFaq.getAttribute('open'), null, 'FAQ item did not open');
+    // 1. Hero social links right beside primary CTA
+    assert.equal(
+      await page.locator('.hero-social .social-inline-link').nth(0).getAttribute('href'),
+      'https://www.instagram.com/teigtraumtuebingen'
+    );
+    assert.equal(
+      await page.locator('.hero-social .social-inline-link').nth(1).getAttribute('href'),
+      'https://share.google/AB7trjV4m7XwUGfRn'
+    );
 
     // 2. Inquiry form XOR contact validation + smart PLZ/city scan
     await page.route('https://api.zippopotam.us/de/*', async (route) => {
@@ -266,7 +270,7 @@ async function run() {
 
     await page.fill('#name', 'Max Mustermann');
     await page.fill('#date', '2027-06-15');
-    await page.selectOption('#guests', '25–30');
+    await page.selectOption('#guests', '20–30');
 
     // Test PLZ auto-recognition for 72070
     await page.fill('#location', '72070');
@@ -337,13 +341,20 @@ async function run() {
     assert.ok(fallbackHref?.startsWith('mailto:info@teigtraum-tuebingen.de?'));
     expectingFormspreeError = false;
 
-    // 4. Verify tasting reservation mailto CTA and #pizzen section
+    // 4. Verify tasting reservation mailto CTA, copy button & Cafe Mehrrettich info
     await page.goto(`${baseUrl}/pages/tasting.html`, { waitUntil: 'networkidle' });
     const tastingMailto = await page.locator('.page-cta a.button').getAttribute('href');
     assert.ok(
       tastingMailto?.startsWith('mailto:mail@mehrrettich.de?'),
       'Missing Cafe Mehrrettich mailto CTA on tasting page'
     );
+    await page.click('.copy-email-button');
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#copy-feedback');
+      return el && !el.hidden && el.textContent.trim().length > 0;
+    });
+    const copyFeedback = await page.locator('#copy-feedback').textContent();
+    assert.ok(copyFeedback?.includes('mail@mehrrettich.de'), 'Copy feedback not shown');
 
     if (screenshotDir) {
       await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
@@ -354,13 +365,58 @@ async function run() {
       });
     }
 
-    // 5. Verify sticky navigation header stays pinned at top after scrolling
+    // 5. Verify sticky navigation header, single-row mobile navbar, hero order, and tap targets
     for (const vp of [
       { name: 'desktop', width: 1280, height: 800 },
       { name: 'mobile-short', width: 375, height: 667 },
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
+
+      if (vp.name === 'mobile-short') {
+        const h1Box = await page.locator('.hero-home h1').boundingBox();
+        const portraitBox = await page.locator('.hero-home .hero-portrait').boundingBox();
+        const introBox = await page.locator('.hero-home .hero-intro').boundingBox();
+        assert.ok(h1Box && portraitBox && introBox, 'Hero elements missing on mobile');
+        assert.ok(
+          portraitBox.y >= h1Box.y + h1Box.height - 2,
+          `Expected hero portrait below H1 on mobile (h1 bottom=${h1Box.y + h1Box.height}, portrait y=${portraitBox.y})`
+        );
+        assert.ok(
+          introBox.y >= portraitBox.y + portraitBox.height - 2,
+          `Expected hero intro below portrait on mobile (portrait bottom=${portraitBox.y + portraitBox.height}, intro y=${introBox.y})`
+        );
+
+        const navPositions = await page.locator('.site-header nav a').evaluateAll((els) =>
+          els.map((el) => {
+            const rect = el.getBoundingClientRect();
+            return { y: rect.y, height: rect.height };
+          })
+        );
+        assert.equal(navPositions.length, 5, 'Expected 5 navbar links');
+        assert.ok(
+          navPositions.every((item) => Math.abs(item.y - navPositions[0].y) <= 8),
+          `Mobile navbar wrapped across rows: ${JSON.stringify(navPositions)}`
+        );
+
+        const tapTargets = await page
+          .locator(
+            '.hero-actions .text-link, .hero-social .social-inline-link, .section-more, .booking-links a, .footer-action, .footer-bottom a'
+          )
+          .evaluateAll((els) =>
+            els.map((el) => ({
+              text: el.textContent?.trim(),
+              height: el.getBoundingClientRect().height,
+            }))
+          );
+        const smallTargets = tapTargets.filter((item) => item.height < 43.5);
+        assert.deepEqual(
+          smallTargets,
+          [],
+          `Mobile tap targets below 44px: ${JSON.stringify(smallTargets)}`
+        );
+      }
+
       await page.evaluate(() => window.scrollTo(0, 700));
       const headerBox = await page.locator('.site-header').boundingBox();
       assert.ok(headerBox, `Header missing on ${vp.name}`);
@@ -368,6 +424,12 @@ async function run() {
         Math.abs(headerBox.y) <= 1,
         `Sticky header not pinned at top on ${vp.name}: y=${headerBox.y}`
       );
+      if (vp.name === 'mobile-short') {
+        assert.ok(
+          headerBox.height <= 68,
+          `Mobile sticky navbar taller than single row: height=${headerBox.height}`
+        );
+      }
       if (screenshotDir) {
         await page.screenshot({
           path: path.join(screenshotDir, `index-html--sticky-nav--${vp.name}.png`),
@@ -376,7 +438,28 @@ async function run() {
       }
     }
 
-    // 6. Verify robots.txt and sitemap.xml exist and serve cleanly
+    // 6. Verify FAQ details toggle moved to pages/ablauf.html
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${baseUrl}/pages/ablauf.html`, { waitUntil: 'networkidle' });
+    const faqCount = await page.locator('.faq-list details').count();
+    assert.ok(faqCount >= 8, `Expected consolidated FAQ items on ablauf.html, got ${faqCount}`);
+    const firstFaq = page.locator('.faq-list details').first();
+    assert.equal(await firstFaq.getAttribute('open'), null);
+    await firstFaq.locator('summary').click();
+    assert.notEqual(
+      await firstFaq.getAttribute('open'),
+      null,
+      'FAQ item on ablauf.html did not open'
+    );
+    if (screenshotDir) {
+      await page.locator('.process-gallery').scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: path.join(screenshotDir, 'pages-ablauf-html--gallery--desktop.png'),
+        fullPage: false,
+      });
+    }
+
+    // 7. Verify robots.txt and sitemap.xml exist and serve cleanly
     const robotsRes = await page.request.get(`${baseUrl}/robots.txt`);
     assert.equal(robotsRes.status(), 200, 'robots.txt missing');
     const robotsBody = await robotsRes.text();

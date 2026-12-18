@@ -4,6 +4,47 @@
     item.textContent = year;
   });
 
+  document.querySelectorAll('.copy-email-button').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const email = button.getAttribute('data-copy-email') || '';
+      const feedback = document.querySelector('#copy-feedback');
+      if (!email) return;
+
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(email);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (!copied) {
+        const temp = document.createElement('textarea');
+        temp.value = email;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        temp.remove();
+      }
+
+      if (feedback) {
+        feedback.textContent = copied
+          ? `✓ ${email} in die Zwischenablage kopiert.`
+          : `E-Mail-Adresse: ${email}`;
+        feedback.hidden = false;
+      }
+    });
+  });
+
   const form = document.querySelector('#inquiry-form');
   if (!form) return;
 
@@ -61,8 +102,14 @@
       return { type: 'email', value: trimmed, error: '' };
     }
 
-    const strippedPhone = trimmed.replace(/[\s\-/().]/g, '');
-    const hasLettersOrAt = /[@\p{L}]/u.test(trimmed);
+    const embeddedEmail = trimmed.match(/[^\s@]+@[^\s@]+\.[^\s@]{2,}/);
+    if (embeddedEmail) {
+      return { type: 'email', value: embeddedEmail[0], error: '' };
+    }
+
+    const withoutParens = trimmed.replace(/\([^)]*\)/g, '').trim();
+    const strippedPhone = withoutParens.replace(/[\s\-/().]/g, '');
+    const hasLettersOrAt = /[@\p{L}]/u.test(withoutParens);
     if (!hasLettersOrAt && PHONE_REGEX.test(strippedPhone)) {
       return { type: 'phone', value: trimmed, error: '' };
     }
@@ -81,14 +128,19 @@
     contactField.setCustomValidity(classified.error);
 
     if (classified.type === 'email') {
+      contactField.setAttribute('aria-invalid', 'false');
       setHint(contactHint, '✓ E-Mail-Adresse erkannt', 'valid');
     } else if (classified.type === 'phone') {
+      contactField.setAttribute('aria-invalid', 'false');
       setHint(contactHint, '✓ Telefonnummer erkannt', 'valid');
     } else if (classified.type === 'invalid') {
+      contactField.setAttribute('aria-invalid', 'true');
       setHint(contactHint, classified.error, 'error');
     } else if (showEmptyHint) {
+      contactField.setAttribute('aria-invalid', 'true');
       setHint(contactHint, classified.error, 'error');
     } else {
+      contactField.setAttribute('aria-invalid', 'false');
       setHint(contactHint, DEFAULT_CONTACT_HINT, 'neutral');
     }
 
@@ -129,8 +181,9 @@
 
       if (response.status === 404 && locationField) {
         unknownZip = zip;
-        const msg = `PLZ ${zip} nicht gefunden – prüfe die PLZ oder gib direkt den Ortsnamen ein.`;
-        locationField.setCustomValidity(msg);
+        const msg = `PLZ ${zip} nicht automatisch gefunden – prüfe sie kurz oder ergänze den Ortsnamen.`;
+        locationField.setCustomValidity('');
+        locationField.setAttribute('aria-invalid', 'false');
         setHint(locationHint, msg, 'error');
         return;
       }
@@ -140,6 +193,7 @@
 
     if (locationField) {
       locationField.setCustomValidity('');
+      locationField.setAttribute('aria-invalid', 'false');
       setHint(locationHint, `PLZ ${zip} übernommen – ergänze bei Bedarf noch die Stadt.`, 'valid');
     }
   }
@@ -152,6 +206,7 @@
       unknownZip = '';
       const msg = 'Bitte gib eine 5-stellige PLZ oder den Ort der Feier an.';
       locationField.setCustomValidity(msg);
+      locationField.setAttribute('aria-invalid', showEmptyHint ? 'true' : 'false');
       setHint(
         locationHint,
         showEmptyHint ? msg : DEFAULT_LOCATION_HINT,
@@ -161,13 +216,13 @@
     }
 
     if (ZIP_ONLY_REGEX.test(trimmed)) {
-      if (trimmed === unknownZip) {
-        const msg = `PLZ ${trimmed} nicht gefunden – prüfe die PLZ oder gib direkt den Ortsnamen ein.`;
-        locationField.setCustomValidity(msg);
-        setHint(locationHint, msg, 'error');
-        return false;
-      }
       locationField.setCustomValidity('');
+      locationField.setAttribute('aria-invalid', 'false');
+      if (trimmed === unknownZip) {
+        const msg = `PLZ ${trimmed} nicht automatisch gefunden – prüfe sie kurz oder ergänze den Ortsnamen.`;
+        setHint(locationHint, msg, 'error');
+        return true;
+      }
       if (triggerLookup && trimmed !== lastLookedUpZip) {
         void lookupZip(trimmed);
       }
@@ -183,6 +238,7 @@
 
     if (ZIP_AND_CITY_REGEX.test(trimmed)) {
       locationField.setCustomValidity('');
+      locationField.setAttribute('aria-invalid', 'false');
       setHint(locationHint, `✓ Ort erkannt: ${trimmed}`, 'valid');
       return true;
     }
@@ -190,18 +246,21 @@
     if (DIGITS_ONLY_REGEX.test(trimmed)) {
       const msg = 'Bitte gib eine vollständige 5-stellige PLZ oder den Namen der Stadt ein.';
       locationField.setCustomValidity(msg);
+      locationField.setAttribute('aria-invalid', 'true');
       setHint(locationHint, msg, 'error');
       return false;
     }
 
     if (HAS_CITY_NAME_REGEX.test(trimmed)) {
       locationField.setCustomValidity('');
+      locationField.setAttribute('aria-invalid', 'false');
       setHint(locationHint, `✓ Stadt angegeben: ${trimmed}`, 'valid');
       return true;
     }
 
     const msg = 'Bitte gib eine 5-stellige PLZ oder einen gültigen Ortsnamen an.';
     locationField.setCustomValidity(msg);
+    locationField.setAttribute('aria-invalid', 'true');
     setHint(locationHint, msg, 'error');
     return false;
   }
