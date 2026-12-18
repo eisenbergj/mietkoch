@@ -215,10 +215,13 @@ async function run() {
         const response = await page.goto(targetUrl, { waitUntil: 'networkidle' });
         assert.equal(response?.status(), 200, `Failed to load ${route}`);
 
-        // Scroll lazy-loaded images into view and verify every image loads properly
+        // Scroll visible lazy-loaded images into view and verify every image loads properly
         const imgCount = await page.locator('img').count();
         for (let i = 0; i < imgCount; i += 1) {
-          await page.locator('img').nth(i).scrollIntoViewIfNeeded();
+          const imgLoc = page.locator('img').nth(i);
+          if (await imgLoc.isVisible()) {
+            await imgLoc.scrollIntoViewIfNeeded();
+          }
         }
         await page.evaluate(async () => {
           const imgs = Array.from(document.querySelectorAll('img'));
@@ -501,9 +504,20 @@ async function run() {
       }
     }
 
-    // 6. Verify FAQ details toggle moved to /ablauf
+    // 6. Verify timeline + FAQ toggle on /ablauf & single mobile gallery image
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto(`${baseUrl}/ablauf`, { waitUntil: 'networkidle' });
+    const mobileGalleryVisible = await page
+      .locator('.process-gallery figure')
+      .evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
+    assert.equal(mobileGalleryVisible, 1, `Expected 1 visible gallery image on mobile ablauf`);
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/ablauf`, { waitUntil: 'networkidle' });
+    const desktopGalleryVisible = await page
+      .locator('.process-gallery figure')
+      .evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
+    assert.equal(desktopGalleryVisible, 2, `Expected 2 visible gallery images on desktop ablauf`);
     const faqCount = await page.locator('.faq-list details').count();
     assert.ok(faqCount >= 8, `Expected consolidated FAQ items on ablauf.html, got ${faqCount}`);
     const firstFaq = page.locator('.faq-list details').first();
