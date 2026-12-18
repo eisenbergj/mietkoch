@@ -19,7 +19,7 @@ Website_TTT/
 │   ├── ablauf.html             # Ablauf, Ausstattung & FAQ
 │   ├── datenschutz.html        # Datenschutzerklärung
 │   ├── impressum.html          # Anbieterangaben (§ 5 DDG / § 18 MStV)
-│   ├── pizza.html              # Pizza-Auswahl
+│   ├── tasting.html            # Pizza Tasting im Cafe Mehrrettich
 │   └── ueber-jan.html          # Vorstellung von Jan
 ├── raw-assets/                 # Lokale Rohfotos & Screenshots (nicht im Git-Repo)
 ├── tests/
@@ -78,6 +78,6 @@ In GitHub unter **Settings → Secrets and variables → Actions → New reposit
 ## Offene Punkte & nächste TODOs
 
 - **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab ca. 25 Personen`), Ofen-/Technikdaten, Preismodell (`ab 9 € pro Pizza`), Anfahrtsradius und Rückmeldezeit bei Bedarf aktualisieren.
-- **`pizza-margherita.jpg` prüfen:** [assets/images/pizza-margherita.jpg](assets/images/pizza-margherita.jpg) liegt im Bilderordner, ist aber noch keiner Karte auf [pages/pizza.html](pages/pizza.html) zugewiesen.
+- **`pizza-margherita.jpg` prüfen:** [assets/images/pizza-margherita.jpg](assets/images/pizza-margherita.jpg) liegt im Bilderordner, ist aber aktuell noch keiner Karte zugewiesen.
 - **Rechtliche Endabnahme:** Aufbewahrungs- und Löschfristen für Anfrage-E-Mails konkretisieren und Impressum/Datenschutz final prüfen lassen.
 - **Live-Schaltung (wenn bereit):** Branch `relaunch` in `main` mergen/pushen, damit GitHub Actions per SFTP auf SpeedIT Solutions deployt.

@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 const ROOT_DIR = path.resolve('.');
 const PAGES = [
   '/index.html',
-  '/pages/pizza.html',
+  '/pages/tasting.html',
   '/pages/ueber-jan.html',
   '/pages/ablauf.html',
   '/pages/impressum.html',
@@ -337,7 +337,24 @@ async function run() {
     assert.ok(fallbackHref?.startsWith('mailto:info@teigtraum-tuebingen.de?'));
     expectingFormspreeError = false;
 
-    // 4. Verify robots.txt and sitemap.xml exist and serve cleanly
+    // 4. Verify tasting reservation mailto CTA and #pizzen section
+    await page.goto(`${baseUrl}/pages/tasting.html`, { waitUntil: 'networkidle' });
+    const tastingMailto = await page.locator('.page-cta a.button').getAttribute('href');
+    assert.ok(
+      tastingMailto?.startsWith('mailto:mail@mehrrettich.de?'),
+      'Missing Cafe Mehrrettich mailto CTA on tasting page'
+    );
+
+    if (screenshotDir) {
+      await page.goto(`${baseUrl}/index.html`, { waitUntil: 'networkidle' });
+      await page.locator('#pizzen').scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: path.join(screenshotDir, 'index-html--pizzen--desktop.png'),
+        fullPage: false,
+      });
+    }
+
+    // 5. Verify robots.txt and sitemap.xml exist and serve cleanly
     const robotsRes = await page.request.get(`${baseUrl}/robots.txt`);
     assert.equal(robotsRes.status(), 200, 'robots.txt missing');
     const robotsBody = await robotsRes.text();
@@ -346,9 +363,9 @@ async function run() {
     const sitemapRes = await page.request.get(`${baseUrl}/sitemap.xml`);
     assert.equal(sitemapRes.status(), 200, 'sitemap.xml missing');
     const sitemapBody = await sitemapRes.text();
-    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/pages/pizza.html'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/pages/tasting.html'));
 
-    passedChecks += 8;
+    passedChecks += 9;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);

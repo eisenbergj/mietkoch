@@ -295,33 +295,11 @@ h2 em {
 .home-menu .section-heading {
   margin-bottom: 26px;
 }
-.home-pizza-grid {
-  margin-bottom: 22px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+.home-menu .menu-card {
+  background: #fffdf8;
 }
-.home-pizza {
-  min-width: 0;
-  overflow: hidden;
-  display: block;
-  background: var(--green);
-  color: #fff;
-  text-decoration: none;
-}
-.home-pizza img {
-  width: 100%;
-  height: 290px;
-  object-fit: cover;
-  transition: transform 0.2s ease;
-}
-.home-pizza:hover img {
-  transform: scale(1.015);
-}
-.home-pizza span {
-  display: block;
-  padding: 12px 15px;
-  font-weight: 700;
+.home-menu .menu-note {
+  padding-bottom: 0;
 }
 .faq-section {
   padding-block: 83px 88px;
@@ -1018,14 +996,6 @@ textarea {
   }
   .home-menu {
     padding-block: 54px;
-  }
-  .home-pizza-grid {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
-  .home-pizza img {
-    height: auto;
-    aspect-ratio: 1.35;
   }
   .faq-section {
     padding-block: 54px 60px;
