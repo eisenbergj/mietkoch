@@ -880,7 +880,8 @@ textarea {
 .process-gallery {
   padding-bottom: 38px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.087fr 0.75fr;
+  align-items: start;
   gap: 22px;
 }
 .process-gallery figure {
@@ -893,7 +894,6 @@ textarea {
 .process-gallery img {
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center top;
 }
@@ -1221,9 +1221,6 @@ textarea {
     gap: 32px;
     padding-block: 56px 72px;
   }
-  .process-gallery img {
-    aspect-ratio: 3 / 4;
-  }
   .requirements {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -1434,7 +1431,6 @@ textarea {
   }
   .process-gallery img {
     height: auto;
-    aspect-ratio: 3 / 4;
     object-position: center top;
   }
   .requirements {
