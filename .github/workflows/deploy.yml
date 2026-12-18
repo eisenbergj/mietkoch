@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p dist-deploy
           cp index.html robots.txt sitemap.xml .htaccess dist-deploy/
-          cp -r assets pages dist-deploy/
+          cp -r assets pages en dist-deploy/
 
       - name: Install lftp
         if: steps.sftp_check.outputs.configured == 'true'
