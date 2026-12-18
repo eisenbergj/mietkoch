@@ -1,17 +1,18 @@
 # Teigtraum – Website
 
-Responsive Website für **Teigtraum Pizza Catering** (Tübingen & Umgebung) aus HTML, CSS und Vanilla JavaScript – mit sauberer Ordnerstruktur, automatisiertem Linting, Formatting, HTML-Validierung, GitHub Actions CI und Playwright-End-to-End-Tests.
+Responsive Website für **Teigtraum Pizza Catering** (Tübingen & Umgebung) aus HTML, CSS und Vanilla JavaScript – optimiert für `https://teigtraum-tuebingen.de`, mit automatisiertem Linting, Formatting, HTML-Validierung, Playwright-E2E-Tests und SFTP-Deployment auf SpeedIT Solutions.
 
 ## Projektstruktur
 
 ```text
 Website_TTT/
 ├── .github/workflows/
-│   └── ci.yml                  # Automatisierte Qualitätsprüfung (Format, Lint, E2E)
+│   ├── ci.yml                  # Automatisierte Qualitätsprüfung (Format, Lint, E2E)
+│   └── deploy.yml              # SFTP-Deployment für SpeedIT Solutions (nach CI-Gate)
 ├── assets/
 │   ├── css/
 │   │   └── styles.css          # Globales Stylesheet & Responsive Layout
-│   ├── images/                 # Web-optimierte Bilder & Logo
+│   ├── images/                 # Web-optimierte Bilder (JPEG + WebP), Logo & Favicons
 │   └── js/
 │       └── script.js           # Jahreszahl, Datumsminimum & mailto-Anfrageformular
 ├── pages/
@@ -22,9 +23,12 @@ Website_TTT/
 │   └── ueber-jan.html          # Vorstellung von Jan
 ├── raw-assets/                 # Lokale Rohfotos & Screenshots (nicht im Git-Repo)
 ├── tests/
-│   └── site.test.mjs           # Playwright-Tests (Viewports, Links, Assets, Formular)
-├── index.html                  # Startseite
+│   └── site.test.mjs           # Playwright-Tests (Viewports, Links, SEO, Assets, Formular)
+├── .htaccess                   # Apache-Schutzregeln, Security-Header & Cache-Control
+├── index.html                  # Startseite (inkl. Schema.org FoodService JSON-LD)
 ├── package.json                # npm-Skripte & Dev-Dependencies
+├── robots.txt                  # Suchmaschinen-Steuerung & Sitemap-Verweis
+├── sitemap.xml                 # Sitemap für https://teigtraum-tuebingen.de
 └── README.md
 ```
 
@@ -55,30 +59,26 @@ npm run check
 
 > Hinweis für Windows ohne lokalen Playwright-Chromium-Download: Wenn Chrome installiert ist, nutzt `tests/site.test.mjs` automatisch `C:\Program Files\Google\Chrome\Application\chrome.exe`. Optional kann `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` vor `npm install` gesetzt werden.
 
+## Automatisches SFTP-Deployment (SpeedIT Solutions)
+
+Der Workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) prüft bei jedem Push auf `main` zuerst alle Format-, Lint- und E2E-Tests (`quality`) und lädt anschließend ausschließlich die produktiven Website-Dateien (`index.html`, `pages/`, `assets/`, `robots.txt`, `sitemap.xml`, `.htaccess`) per `lftp` (SFTP) auf den Webserver hoch.
+
+### Erforderliche GitHub-Repository-Secrets
+
+In GitHub unter **Settings → Secrets and variables → Actions → New repository secret**:
+
+- `SFTP_HOST`: SFTP-Hostname von SpeedIT Solutions (z. B. `server.speedit...` oder Domain)
+- `SFTP_USERNAME`: SFTP-Benutzername
+- `SFTP_PASSWORD`: SFTP-Passwort
+- `SFTP_REMOTE_DIR`: Zielverzeichnis auf dem Server (z. B. `/httpdocs` oder `/public_html`)
+- `SFTP_PORT` _(optional)_: Portnummer, falls nicht Standard-Port `22`
+
 ---
 
-## Inhaltlich noch zu prüfen & nächste TODOs
+## Offene Punkte & nächste TODOs
 
-### 1. Inhalte & Branding (vor Livegang)
-
-- **Instagram-Profil verlinken:** Alle Footer-Links zeigen aktuell auf `https://www.instagram.com/` und müssen auf Jans echtes Instagram-Profil geändert werden.
-- **Gästezahl:** Startseite und Ablauf nennen ein Catering ab etwa 25 Personen.
-- **Ablauf & Technik:** Bis zu 500 °C, ca. 3 Minuten Backzeit, Ofenmodell Tentation E Max, 230 V / 3 kW, Waschbecken, Stellfläche und Regenlösung mit den tatsächlichen Anforderungen abgleichen.
-- **Pizza-Menü & Fotos:** Zutaten und vegane Alternativen bestätigen; `assets/images/pizza-margherita.jpg` liegt bereits im Bilderordner, ist aber noch keiner Karte auf `pages/pizza.html` zugewiesen.
-- **Preis & Einsatzgebiet:** „Ab 9 € pro Pizza“ und „Tübingen & Umgebung“ sind eingetragen; Anfahrtsradius, Mindestumsatz, Pakete und Portionskalkulation festlegen.
-- **Rückmeldezeit:** Eine Zusage (z. B. Antwort innerhalb von 24 Stunden) erst ergänzen, wenn sie zuverlässig eingehalten werden kann.
-
-### 2. Rechtliches & Datenschutz
-
-- Prüfen, ob **Jan und Lisa Eisenberg** beide als Verantwortliche auftreten sollen (`pages/impressum.html` und `pages/datenschutz.html`).
-- Prüfen, ob der Hoster tatsächlich **SpeedIT Solutions** ist, und Angaben zu Server-Logs, Speicherort, Speicherdauer und Auftragsverarbeitung (AVV) abgleichen.
-- Aufbewahrungs- und Löschpraxis für eingehende Anfrage-E-Mails dokumentieren.
-- Impressum (§ 5 DDG / § 18 MStV) und Datenschutzerklärung vor Livegang juristisch prüfen lassen.
-
-### 3. Technik, SEO & Performance
-
-- **Domain & SEO:** Sobald die finale Domain feststeht, `canonical`-Tags, `og:url`, `og:image`, `sitemap.xml` und `robots.txt` ergänzen.
-- **Favicon & App-Icons:** Ein SVG-Favicon (`assets/images/favicon.svg`) ist eingebunden; optional noch PNG-/ICO-Fallbacks (`apple-touch-icon.png`, `favicon.ico`) für ältere Browser und iOS-Homescreens ergänzen.
-- **Bildoptimierung:** `assets/images/jan-pizza.jpg` (aktuell 4284×5712 px, ca. 2 MB) verkleinern und moderne Formate (`WebP` / `AVIF` mit `srcset`) für schnellere Ladezeiten bereitstellen.
-- **Echtes Kontakt-Backend (optional):** Aktuell öffnet das Formular eine vorbereitete `mailto:`-Nachricht; für mobile/webmail-Nutzer ohne konfigurierten Mail-Client wäre perspektivisch ein DSGVO-konformer Formular-Endpoint (z. B. eigener Server-Endpoint oder Formular-Backend mit Spam-Schutz) sinnvoll.
-- **Git-Remote & Deployment:** GitHub/GitLab-Remote anbinden (`git remote add origin ... && git push -u origin main`) und automatisches Deployment (z. B. per SFTP/GitHub Actions auf SpeedIT Solutions oder Cloudflare Pages/Netlify) einrichten.
+- **Angebots- und Eventdaten überarbeiten:** Gästezahl (`ab ca. 25 Personen`), Ofen-/Technikdaten, Preismodell (`ab 9 € pro Pizza`), Anfahrtsradius und Rückmeldezeit bei Bedarf aktualisieren.
+- **Google-Maps- / Unternehmensprofil-Link:** Falls ein Google Business Profile oder Maps-Link gewünscht ist, URL ergänzen (im bisherigen Projekt `HomePage/pizzakurs` war kein Maps-Link vorhanden).
+- **`pizza-margherita.jpg` prüfen:** [assets/images/pizza-margherita.jpg](assets/images/pizza-margherita.jpg) liegt im Bilderordner, ist aber noch keiner Karte auf [pages/pizza.html](pages/pizza.html) zugewiesen.
+- **Anfrageformular (optional Formspree):** Aktuell öffnet das Formular eine vorbereitete `mailto:`-Nachricht; falls wieder Formspree (wie in `HomePage/pizzakurs`) gewünscht ist, Endpoint (`https://formspree.io/f/xkovonjl` oder eigener neuer Endpoint) anbinden und [pages/datenschutz.html](pages/datenschutz.html) entsprechend ergänzen.
+- **Rechtliche Endabnahme:** Aufbewahrungs- und Löschfristen für Anfrage-E-Mails konkretisieren und Impressum/Datenschutz final prüfen lassen.

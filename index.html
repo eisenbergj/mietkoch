@@ -8,16 +8,50 @@
       name="description"
       content="Dein privater Pizzabäcker für Hochzeiten, Geburtstage und Gartenpartys in Tübingen. Jan bringt seinen 500-Grad-Ofen mit und backt live vor Ort."
     />
+    <link rel="canonical" href="https://teigtraum-tuebingen.de/" />
     <meta property="og:title" content="Teigtraum – Dein privater Pizzabäcker" />
     <meta
       property="og:description"
       content="Live Pizza Catering bei deiner Feier. Frisch gebacken von Jan, mit eigenem Ofen und handgemachtem Teig."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://teigtraum-tuebingen.de/" />
+    <meta property="og:site_name" content="Teigtraum" />
+    <meta property="og:locale" content="de_DE" />
+    <meta
+      property="og:image"
+      content="https://teigtraum-tuebingen.de/assets/images/jan-pizza.jpg"
+    />
+    <meta property="og:image:alt" content="Jan mit einer frisch gebackenen Pizza in der Hand" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Teigtraum | Privater Pizzabäcker für dein Event in Tübingen</title>
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/css/styles.css" />
     <script src="assets/js/script.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FoodService",
+        "name": "Teigtraum",
+        "description": "Privates Live-Pizza-Catering mit 500-Grad-Ofen und langzeitgeführtem Teig in Tübingen und Umgebung.",
+        "url": "https://teigtraum-tuebingen.de/",
+        "image": "https://teigtraum-tuebingen.de/assets/images/jan-pizza.jpg",
+        "telephone": "+49 163 6613204",
+        "email": "info@teigtraum-tuebingen.de",
+        "priceRange": "Ab 9 € pro Pizza",
+        "areaServed": "Tübingen und Umgebung",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Kingersheimer Straße 1",
+          "postalCode": "72070",
+          "addressLocality": "Tübingen",
+          "addressCountry": "DE"
+        },
+        "sameAs": ["https://www.instagram.com/teigtraumtuebingen"]
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -50,13 +84,20 @@
           <p class="hero-microcopy">Unverbindlich anfragen · Persönliche Rückmeldung</p>
         </div>
         <figure class="hero-portrait">
-          <img
-            src="assets/images/jan-pizza.jpg"
-            alt="Jan mit einer frisch gebackenen Pizza in der Hand"
-            width="4284"
-            height="5712"
-            fetchpriority="high"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcset="assets/images/jan-pizza-800.webp 800w, assets/images/jan-pizza.webp 1200w"
+              sizes="(max-width: 650px) 100vw, 34vw"
+            />
+            <img
+              src="assets/images/jan-pizza.jpg"
+              alt="Jan mit einer frisch gebackenen Pizza in der Hand"
+              width="1200"
+              height="1600"
+              fetchpriority="high"
+            />
+          </picture>
         </figure>
       </section>
 
@@ -106,23 +147,29 @@
           </div>
           <div class="home-pizza-grid">
             <a href="pages/pizza.html" class="home-pizza">
-              <img
-                src="assets/images/pizza-spinaci.jpg"
-                alt="Kürbispizza mit Spinat und Kürbiskernen"
-                width="1600"
-                height="2125"
-                loading="lazy"
-              />
+              <picture>
+                <source type="image/webp" srcset="assets/images/pizza-spinaci.webp" />
+                <img
+                  src="assets/images/pizza-spinaci.jpg"
+                  alt="Kürbispizza mit Spinat und Kürbiskernen"
+                  width="1600"
+                  height="2125"
+                  loading="lazy"
+                />
+              </picture>
               <span>Kürbis · Spinat · Kerne</span>
             </a>
             <a href="pages/pizza.html" class="home-pizza">
-              <img
-                src="assets/images/pizza-cipolla.jpg"
-                alt="Thunfischpizza mit roten Zwiebeln"
-                width="1600"
-                height="2125"
-                loading="lazy"
-              />
+              <picture>
+                <source type="image/webp" srcset="assets/images/pizza-cipolla.webp" />
+                <img
+                  src="assets/images/pizza-cipolla.jpg"
+                  alt="Thunfischpizza mit roten Zwiebeln"
+                  width="1600"
+                  height="2125"
+                  loading="lazy"
+                />
+              </picture>
               <span>Thunfisch · rote Zwiebeln</span>
             </a>
           </div>
@@ -288,7 +335,9 @@
         <a class="footer-wordmark" href="index.html">Teigtraum</a>
         <a
           class="instagram-link"
-          href="https://www.instagram.com/"
+          href="https://www.instagram.com/teigtraumtuebingen"
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Teigtraum auf Instagram"
         >
           Instagram ↗

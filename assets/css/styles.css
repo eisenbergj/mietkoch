@@ -7,7 +7,6 @@
   --rust-dark: #8d351f;
   --green: #253f33;
   --green-deep: #192e25;
-  --gold: #e4b74f;
   --line: #d9cdb7;
   --white: #fffdf8;
   --serif: georgia, 'Times New Roman', serif;
@@ -239,9 +238,6 @@ h2 em {
   object-fit: cover;
   object-position: 58% 35%;
 }
-.hero-portrait figcaption {
-  display: none;
-}
 
 /* Startseiten-Inhalte */
 .why-teigtraum {
@@ -441,11 +437,6 @@ textarea {
   min-height: 82px;
   resize: vertical;
 }
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
 .contact-fields {
   min-width: 0;
   margin: 13px 0 0;
@@ -518,7 +509,8 @@ textarea {
   background: var(--paper);
   box-shadow: var(--shadow);
 }
-.menu-card > img {
+.menu-card > img,
+.menu-card > picture > img {
   width: 100%;
   height: 390px;
   object-fit: cover;
@@ -1029,9 +1021,6 @@ textarea {
   .inquiry-form {
     padding: 21px 16px;
   }
-  .form-row {
-    gap: 9px;
-  }
   .subpage-intro {
     padding-block: 44px 25px;
   }
@@ -1043,7 +1032,8 @@ textarea {
     grid-template-columns: 1fr;
     gap: 17px;
   }
-  .menu-card > img {
+  .menu-card > img,
+  .menu-card > picture > img {
     height: auto;
     aspect-ratio: 1.12;
   }

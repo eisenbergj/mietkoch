@@ -29,6 +29,8 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
 };
 
@@ -187,9 +189,20 @@ async function run() {
         const yearText = await page.locator('.year').first().textContent();
         assert.equal(yearText?.trim(), expectedYear, `Year mismatch on ${route}`);
 
-        // Verify internal links on first viewport pass
+        // Verify internal links and footer Instagram profile on desktop pass
         if (viewport.name === 'desktop') {
           await verifyInternalLinks(page, baseUrl);
+          const instaHref = await page.locator('.instagram-link').getAttribute('href');
+          assert.equal(
+            instaHref,
+            'https://www.instagram.com/teigtraumtuebingen',
+            `Unexpected Instagram href on ${route}`
+          );
+          const canonicalHref = await page.locator('link[rel="canonical"]').getAttribute('href');
+          assert.ok(
+            canonicalHref?.startsWith('https://teigtraum-tuebingen.de/'),
+            `Missing canonical URL on ${route}`
+          );
         }
 
         if (screenshotDir) {
@@ -255,7 +268,18 @@ async function run() {
       });
     }
 
-    passedChecks += 3;
+    // 4. Verify robots.txt and sitemap.xml exist and serve cleanly
+    const robotsRes = await page.request.get(`${baseUrl}/robots.txt`);
+    assert.equal(robotsRes.status(), 200, 'robots.txt missing');
+    const robotsBody = await robotsRes.text();
+    assert.ok(robotsBody.includes('https://teigtraum-tuebingen.de/sitemap.xml'));
+
+    const sitemapRes = await page.request.get(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemapRes.status(), 200, 'sitemap.xml missing');
+    const sitemapBody = await sitemapRes.text();
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/pages/pizza.html'));
+
+    passedChecks += 5;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);

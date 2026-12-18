@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://teigtraum-tuebingen.de/sitemap.xml
