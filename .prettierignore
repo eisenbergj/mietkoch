@@ -1,0 +1,5 @@
+node_modules/
+raw-assets/
+test-results/
+playwright-report/
+package-lock.json

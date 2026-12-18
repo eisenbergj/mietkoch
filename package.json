@@ -1,0 +1,28 @@
+{
+  "name": "teigtraum-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teigtraum Pizza Catering Tübingen – statische Website mit automatisierten Qualitätsprüfungen",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . -l 4173",
+    "lint:html": "html-validate index.html pages/*.html",
+    "lint:css": "stylelint \"assets/css/**/*.css\"",
+    "lint:js": "eslint .",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
+    "format": "prettier --write \"**/*.{html,css,js,mjs,json,md,yml}\"",
+    "format:check": "prettier --check \"**/*.{html,css,js,mjs,json,md,yml}\"",
+    "test": "node tests/site.test.mjs",
+    "check": "npm run format:check && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "eslint": "^9.39.2",
+    "globals": "^16.5.0",
+    "html-validate": "^9.7.0",
+    "playwright": "^1.56.1",
+    "prettier": "^3.7.4",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^39.0.1"
+  }
+}
