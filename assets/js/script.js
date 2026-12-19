@@ -1,25 +1,108 @@
 (() => {
+  const IS_EN = document.documentElement.lang.toLowerCase().startsWith('en');
+
+  const COPY = IS_EN
+    ? {
+        copySuccess: (email) => `✓ Copied ${email} to clipboard.`,
+        copyFallback: (email) => `Email address: ${email}`,
+        defaultContactHint: 'Enter either an email address or a phone number.',
+        defaultLocationHint:
+          '5-digit postal code is recognized automatically – or simply type the city.',
+        contactEmpty: 'Please enter an email address or a phone number.',
+        contactInvalid:
+          'Please enter either a valid email address (e.g. name@example.com) or a phone number (at least 6 digits).',
+        contactEmailOk: '✓ Email address recognized',
+        contactPhoneOk: '✓ Phone number recognized',
+        zipSearching: (zip) => `Looking up town for postal code ${zip} …`,
+        zipRecognized: (zip, place) => `✓ Location recognized: ${zip} ${place}`,
+        zipNotFound: (zip) =>
+          `Postal code ${zip} not found automatically – please double-check it or add the town name.`,
+        zipFallback: (zip) => `Postal code ${zip} kept – feel free to add the town name if needed.`,
+        locationEmpty: 'Please enter a 5-digit postal code or the event location.',
+        locationRecognized: (val) => `✓ Location recognized: ${val}`,
+        locationDigitsOnly: 'Please enter a full 5-digit postal code or the town/city name.',
+        locationCityOk: (val) => `✓ City entered: ${val}`,
+        locationInvalid: 'Please enter a 5-digit postal code or a valid town/city name.',
+        mailSubjectPrefix: 'Pizza Catering Inquiry',
+        mailName: 'Name',
+        mailEmail: 'Email',
+        mailPhone: 'Phone',
+        mailDate: 'Preferred date',
+        mailLocation: 'Location',
+        mailGuests: 'Guests (approx.)',
+        mailMessage: 'Requests / questions',
+        mailFallbackCta: 'Send via your email app instead ↗',
+        honeypotSuccess:
+          'Thank you! Your inquiry has been received. I will get back to you personally.',
+        submitting: 'Sending inquiry …',
+        submitSuccess:
+          'Thank you! Your inquiry has landed with me. I will check my calendar and get back to you personally.',
+        submitError:
+          'Sorry, there was a technical issue sending your inquiry. Please try again or use the email link:',
+      }
+    : {
+        copySuccess: (email) => `✓ ${email} in die Zwischenablage kopiert.`,
+        copyFallback: (email) => `E-Mail-Adresse: ${email}`,
+        defaultContactHint: 'Gib entweder eine E-Mail-Adresse oder eine Telefonnummer an.',
+        defaultLocationHint:
+          '5-stellige PLZ wird automatisch erkannt – oder direkt die Stadt eingeben.',
+        contactEmpty: 'Bitte gib eine E-Mail-Adresse oder eine Telefonnummer an.',
+        contactInvalid:
+          'Bitte gib entweder eine gültige E-Mail-Adresse (z. B. name@beispiel.de) oder eine Telefonnummer (mind. 6 Ziffern) an.',
+        contactEmailOk: '✓ E-Mail-Adresse erkannt',
+        contactPhoneOk: '✓ Telefonnummer erkannt',
+        zipSearching: (zip) => `Suche Ort für PLZ ${zip} …`,
+        zipRecognized: (zip, place) => `✓ Ort erkannt: ${zip} ${place}`,
+        zipNotFound: (zip) =>
+          `PLZ ${zip} nicht automatisch gefunden – prüfe sie kurz oder ergänze den Ortsnamen.`,
+        zipFallback: (zip) => `PLZ ${zip} übernommen – ergänze bei Bedarf noch die Stadt.`,
+        locationEmpty: 'Bitte gib eine 5-stellige PLZ oder den Ort der Feier an.',
+        locationRecognized: (val) => `✓ Ort erkannt: ${val}`,
+        locationDigitsOnly:
+          'Bitte gib eine vollständige 5-stellige PLZ oder den Namen der Stadt ein.',
+        locationCityOk: (val) => `✓ Stadt angegeben: ${val}`,
+        locationInvalid: 'Bitte gib eine 5-stellige PLZ oder einen gültigen Ortsnamen an.',
+        mailSubjectPrefix: 'Pizza Catering Anfrage',
+        mailName: 'Name',
+        mailEmail: 'E-Mail',
+        mailPhone: 'Telefon',
+        mailDate: 'Wunschdatum',
+        mailLocation: 'Ort',
+        mailGuests: 'Gäste (ca.)',
+        mailMessage: 'Wünsche / Fragen',
+        mailFallbackCta: 'Stattdessen per E-Mail-Programm senden ↗',
+        honeypotSuccess:
+          'Vielen Dank! Deine Anfrage wurde entgegengenommen. Ich melde mich persönlich bei dir.',
+        submitting: 'Anfrage wird gesendet …',
+        submitSuccess:
+          'Vielen Dank! Deine Anfrage ist bei mir gelandet. Ich prüfe meinen Kalender und melde mich persönlich bei dir.',
+        submitError:
+          'Beim Senden gab es leider ein technisches Problem. Bitte versuche es erneut oder nutze den E-Mail-Link:',
+      };
+
   const handleLegacyHomeRoutes = () => {
     const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (normalizedPath !== '/' && normalizedPath !== '/index.html') return false;
+    const isDeRoot = normalizedPath === '/' || normalizedPath === '/index.html';
+    const isEnRoot = normalizedPath === '/en' || normalizedPath === '/en/index.html';
+    if (!isDeRoot && !isEnRoot) return false;
 
     const queryTab = new URLSearchParams(window.location.search).get('tab')?.toLowerCase() || '';
     const hashSlug = window.location.hash.replace(/^#/, '').toLowerCase();
     const legacySlug = queryTab || hashSlug;
 
     if (legacySlug === 'tasting') {
-      window.location.replace('pages/tasting.html');
+      window.location.replace(isEnRoot ? '/en/tasting' : 'pages/tasting.html');
       return true;
     }
     if (legacySlug === 'about' || legacySlug === 'about-us' || legacySlug === 'about-me') {
-      window.location.replace('pages/ueber-jan.html');
+      window.location.replace(isEnRoot ? '/en/about' : 'pages/ueber-jan.html');
       return true;
     }
     if (legacySlug === 'rezepte' || legacySlug === 'recipes') {
-      window.history.replaceState(null, '', '/#pizzen');
+      window.history.replaceState(null, '', isEnRoot ? '/en/#pizzen' : '/#pizzen');
       document.querySelector('#pizzen')?.scrollIntoView();
     } else if (legacySlug === 'catering') {
-      window.history.replaceState(null, '', '/');
+      window.history.replaceState(null, '', isEnRoot ? '/en/' : '/');
     }
     return false;
   };
@@ -65,9 +148,7 @@
       }
 
       if (feedback) {
-        feedback.textContent = copied
-          ? `✓ ${email} in die Zwischenablage kopiert.`
-          : `E-Mail-Adresse: ${email}`;
+        feedback.textContent = copied ? COPY.copySuccess(email) : COPY.copyFallback(email);
         feedback.hidden = false;
       }
     });
@@ -91,10 +172,6 @@
   const ZIP_AND_CITY_REGEX = /^\d{5}\s+\p{L}{2,}/u;
   const HAS_CITY_NAME_REGEX = /\p{L}{2,}/u;
   const DIGITS_ONLY_REGEX = /^\d+$/;
-
-  const DEFAULT_CONTACT_HINT = 'Gib entweder eine E-Mail-Adresse oder eine Telefonnummer an.';
-  const DEFAULT_LOCATION_HINT =
-    '5-stellige PLZ wird automatisch erkannt – oder direkt die Stadt eingeben.';
 
   function setDateMin() {
     if (!dateField) return;
@@ -122,7 +199,7 @@
       return {
         type: 'empty',
         value: '',
-        error: 'Bitte gib eine E-Mail-Adresse oder eine Telefonnummer an.',
+        error: COPY.contactEmpty,
       };
     }
 
@@ -145,8 +222,7 @@
     return {
       type: 'invalid',
       value: trimmed,
-      error:
-        'Bitte gib entweder eine gültige E-Mail-Adresse (z. B. name@beispiel.de) oder eine Telefonnummer (mind. 6 Ziffern) an.',
+      error: COPY.contactInvalid,
     };
   }
 
@@ -157,10 +233,10 @@
 
     if (classified.type === 'email') {
       contactField.setAttribute('aria-invalid', 'false');
-      setHint(contactHint, '✓ E-Mail-Adresse erkannt', 'valid');
+      setHint(contactHint, COPY.contactEmailOk, 'valid');
     } else if (classified.type === 'phone') {
       contactField.setAttribute('aria-invalid', 'false');
-      setHint(contactHint, '✓ Telefonnummer erkannt', 'valid');
+      setHint(contactHint, COPY.contactPhoneOk, 'valid');
     } else if (classified.type === 'invalid') {
       contactField.setAttribute('aria-invalid', 'true');
       setHint(contactHint, classified.error, 'error');
@@ -169,7 +245,7 @@
       setHint(contactHint, classified.error, 'error');
     } else {
       contactField.setAttribute('aria-invalid', 'false');
-      setHint(contactHint, DEFAULT_CONTACT_HINT, 'neutral');
+      setHint(contactHint, COPY.defaultContactHint, 'neutral');
     }
 
     return classified;
@@ -188,7 +264,7 @@
     lastLookedUpZip = zip;
     unknownZip = '';
 
-    setHint(locationHint, `Suche Ort für PLZ ${zip} …`, 'neutral');
+    setHint(locationHint, COPY.zipSearching(zip), 'neutral');
 
     try {
       const response = await fetch(`https://api.zippopotam.us/de/${zip}`, { signal });
@@ -202,17 +278,16 @@
             locationField.value = `${zip} ${placeName}`;
           }
           locationField.setCustomValidity('');
-          setHint(locationHint, `✓ Ort erkannt: ${zip} ${placeName}`, 'valid');
+          setHint(locationHint, COPY.zipRecognized(zip, placeName), 'valid');
           return;
         }
       }
 
       if (response.status === 404 && locationField) {
         unknownZip = zip;
-        const msg = `PLZ ${zip} nicht automatisch gefunden – prüfe sie kurz oder ergänze den Ortsnamen.`;
         locationField.setCustomValidity('');
         locationField.setAttribute('aria-invalid', 'false');
-        setHint(locationHint, msg, 'error');
+        setHint(locationHint, COPY.zipNotFound(zip), 'error');
         return;
       }
     } catch (error) {
@@ -222,7 +297,7 @@
     if (locationField) {
       locationField.setCustomValidity('');
       locationField.setAttribute('aria-invalid', 'false');
-      setHint(locationHint, `PLZ ${zip} übernommen – ergänze bei Bedarf noch die Stadt.`, 'valid');
+      setHint(locationHint, COPY.zipFallback(zip), 'valid');
     }
   }
 
@@ -232,12 +307,11 @@
 
     if (!trimmed) {
       unknownZip = '';
-      const msg = 'Bitte gib eine 5-stellige PLZ oder den Ort der Feier an.';
-      locationField.setCustomValidity(msg);
+      locationField.setCustomValidity(COPY.locationEmpty);
       locationField.setAttribute('aria-invalid', showEmptyHint ? 'true' : 'false');
       setHint(
         locationHint,
-        showEmptyHint ? msg : DEFAULT_LOCATION_HINT,
+        showEmptyHint ? COPY.locationEmpty : COPY.defaultLocationHint,
         showEmptyHint ? 'error' : 'neutral'
       );
       return false;
@@ -247,8 +321,7 @@
       locationField.setCustomValidity('');
       locationField.setAttribute('aria-invalid', 'false');
       if (trimmed === unknownZip) {
-        const msg = `PLZ ${trimmed} nicht automatisch gefunden – prüfe sie kurz oder ergänze den Ortsnamen.`;
-        setHint(locationHint, msg, 'error');
+        setHint(locationHint, COPY.zipNotFound(trimmed), 'error');
         return true;
       }
       if (triggerLookup && trimmed !== lastLookedUpZip) {
@@ -267,29 +340,27 @@
     if (ZIP_AND_CITY_REGEX.test(trimmed)) {
       locationField.setCustomValidity('');
       locationField.setAttribute('aria-invalid', 'false');
-      setHint(locationHint, `✓ Ort erkannt: ${trimmed}`, 'valid');
+      setHint(locationHint, COPY.locationRecognized(trimmed), 'valid');
       return true;
     }
 
     if (DIGITS_ONLY_REGEX.test(trimmed)) {
-      const msg = 'Bitte gib eine vollständige 5-stellige PLZ oder den Namen der Stadt ein.';
-      locationField.setCustomValidity(msg);
+      locationField.setCustomValidity(COPY.locationDigitsOnly);
       locationField.setAttribute('aria-invalid', 'true');
-      setHint(locationHint, msg, 'error');
+      setHint(locationHint, COPY.locationDigitsOnly, 'error');
       return false;
     }
 
     if (HAS_CITY_NAME_REGEX.test(trimmed)) {
       locationField.setCustomValidity('');
       locationField.setAttribute('aria-invalid', 'false');
-      setHint(locationHint, `✓ Stadt angegeben: ${trimmed}`, 'valid');
+      setHint(locationHint, COPY.locationCityOk(trimmed), 'valid');
       return true;
     }
 
-    const msg = 'Bitte gib eine 5-stellige PLZ oder einen gültigen Ortsnamen an.';
-    locationField.setCustomValidity(msg);
+    locationField.setCustomValidity(COPY.locationInvalid);
     locationField.setAttribute('aria-invalid', 'true');
-    setHint(locationHint, msg, 'error');
+    setHint(locationHint, COPY.locationInvalid, 'error');
     return false;
   }
 
@@ -310,16 +381,16 @@
   });
 
   function buildMailtoFallback(data, contactInfo) {
-    const subject = `Pizza Catering Anfrage – ${data.get('date')}`;
+    const subject = `${COPY.mailSubjectPrefix} – ${data.get('date')}`;
     const details = [
-      `Name: ${data.get('name')}`,
+      `${COPY.mailName}: ${data.get('name')}`,
       contactInfo.type === 'email'
-        ? `E-Mail: ${contactInfo.value}`
-        : `Telefon: ${contactInfo.value}`,
-      `Wunschdatum: ${data.get('date')}`,
-      `Ort: ${data.get('location')}`,
-      `Gäste (ca.): ${data.get('guests')}`,
-      data.get('message') ? `Wünsche / Fragen: ${data.get('message')}` : '',
+        ? `${COPY.mailEmail}: ${contactInfo.value}`
+        : `${COPY.mailPhone}: ${contactInfo.value}`,
+      `${COPY.mailDate}: ${data.get('date')}`,
+      `${COPY.mailLocation}: ${data.get('location')}`,
+      `${COPY.mailGuests}: ${data.get('guests')}`,
+      data.get('message') ? `${COPY.mailMessage}: ${data.get('message')}` : '',
     ]
       .filter(Boolean)
       .join('\n');
@@ -340,7 +411,7 @@
       const link = document.createElement('a');
       link.className = 'form-result-fallback';
       link.href = fallbackHref;
-      link.textContent = 'Stattdessen per E-Mail-Programm senden ↗';
+      link.textContent = COPY.mailFallbackCta;
       result.appendChild(link);
     }
 
@@ -352,11 +423,9 @@
 
     if (honeypotField && honeypotField.value.trim() !== '') {
       form.reset();
-      setHint(contactHint, DEFAULT_CONTACT_HINT, 'neutral');
-      setHint(locationHint, DEFAULT_LOCATION_HINT, 'neutral');
-      showFormResult(
-        'Vielen Dank! Deine Anfrage wurde entgegengenommen. Ich melde mich persönlich bei dir.'
-      );
+      setHint(contactHint, COPY.defaultContactHint, 'neutral');
+      setHint(locationHint, COPY.defaultLocationHint, 'neutral');
+      showFormResult(COPY.honeypotSuccess);
       return;
     }
 
@@ -383,12 +452,12 @@
     if (messageText) {
       payload.set('message', messageText);
     }
-    payload.set('_subject', `Pizza Catering Anfrage – ${payload.get('date')}`);
+    payload.set('_subject', `${COPY.mailSubjectPrefix} – ${payload.get('date')}`);
 
     const originalButtonHtml = submitButton ? submitButton.innerHTML : '';
     if (submitButton) {
       submitButton.disabled = true;
-      submitButton.textContent = 'Anfrage wird gesendet …';
+      submitButton.textContent = COPY.submitting;
     }
     if (result) {
       result.hidden = true;
@@ -408,17 +477,12 @@
       form.reset();
       lastLookedUpZip = '';
       setDateMin();
-      setHint(contactHint, DEFAULT_CONTACT_HINT, 'neutral');
-      setHint(locationHint, DEFAULT_LOCATION_HINT, 'neutral');
-      showFormResult(
-        'Vielen Dank! Deine Anfrage ist bei mir gelandet. Ich prüfe meinen Kalender und melde mich persönlich bei dir.'
-      );
+      setHint(contactHint, COPY.defaultContactHint, 'neutral');
+      setHint(locationHint, COPY.defaultLocationHint, 'neutral');
+      showFormResult(COPY.submitSuccess);
     } catch {
       const fallbackHref = buildMailtoFallback(rawData, contactInfo);
-      showFormResult(
-        'Beim Senden gab es leider ein technisches Problem. Bitte versuche es erneut oder nutze den E-Mail-Link:',
-        { isError: true, fallbackHref }
-      );
+      showFormResult(COPY.submitError, { isError: true, fallbackHref });
     } finally {
       if (submitButton) {
         submitButton.disabled = false;

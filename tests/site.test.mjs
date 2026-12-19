@@ -12,8 +12,27 @@ const PLAIN_PAGES = [
   '/pages/ablauf.html',
   '/pages/impressum.html',
   '/pages/datenschutz.html',
+  '/en/index.html',
+  '/en/tasting.html',
+  '/en/about.html',
+  '/en/process.html',
+  '/en/imprint.html',
+  '/en/privacy.html',
 ];
-const CLEAN_PAGES = ['/', '/tasting', '/about', '/ablauf', '/impressum', '/datenschutz'];
+const CLEAN_PAGES = [
+  '/',
+  '/tasting',
+  '/about',
+  '/ablauf',
+  '/impressum',
+  '/datenschutz',
+  '/en/',
+  '/en/tasting',
+  '/en/about',
+  '/en/process',
+  '/en/imprint',
+  '/en/privacy',
+];
 
 const REWRITE_ROUTES = {
   '/': 'index.html',
@@ -28,17 +47,26 @@ const REWRITE_ROUTES = {
   '/impressum/': 'pages/impressum.html',
   '/datenschutz': 'pages/datenschutz.html',
   '/datenschutz/': 'pages/datenschutz.html',
+  '/en/': 'en/index.html',
+  '/en/tasting': 'en/tasting.html',
+  '/en/about': 'en/about.html',
+  '/en/process': 'en/process.html',
+  '/en/imprint': 'en/imprint.html',
+  '/en/privacy': 'en/privacy.html',
 };
 
 const REDIRECT_ROUTES = {
   '/catering': '/',
   '/catering/': '/',
-  '/catering_en': '/',
-  '/catering_en/': '/',
-  '/tasting_en': '/tasting',
-  '/tasting_en/': '/tasting',
-  '/about_en': '/about',
-  '/about_en/': '/about',
+  '/catering_en': '/en/',
+  '/catering_en/': '/en/',
+  '/tasting_en': '/en/tasting',
+  '/tasting_en/': '/en/tasting',
+  '/about_en': '/en/about',
+  '/about_en/': '/en/about',
+  '/index_en.html': '/en/',
+  '/impressum_en.html': '/en/imprint',
+  '/datenschutz_en.html': '/en/privacy',
   '/rezepte': '/#pizzen',
   '/rezepte/': '/#pizzen',
   '/recipes': '/#pizzen',
@@ -53,6 +81,18 @@ const REDIRECT_ROUTES = {
   '/pages/impressum.html': '/impressum',
   '/pages/datenschutz.html': '/datenschutz',
   '/pages/pizza.html': '/#pizzen',
+  '/en': '/en/',
+  '/en/index.html': '/en/',
+  '/en/tasting.html': '/en/tasting',
+  '/en/about.html': '/en/about',
+  '/en/process.html': '/en/process',
+  '/en/imprint.html': '/en/imprint',
+  '/en/privacy.html': '/en/privacy',
+  '/en/tasting/': '/en/tasting',
+  '/en/about/': '/en/about',
+  '/en/process/': '/en/process',
+  '/en/imprint/': '/en/imprint',
+  '/en/privacy/': '/en/privacy',
 };
 
 const VIEWPORTS = [
@@ -453,13 +493,15 @@ async function run() {
           `Expected hero intro below portrait on mobile (portrait bottom=${portraitBox.y + portraitBox.height}, intro y=${introBox.y})`
         );
 
-        const navPositions = await page.locator('.site-header nav a').evaluateAll((els) =>
-          els.map((el) => {
-            const rect = el.getBoundingClientRect();
-            return { y: rect.y, height: rect.height };
-          })
-        );
-        assert.equal(navPositions.length, 5, 'Expected 5 navbar links');
+        const navPositions = await page
+          .locator('.site-header nav a, .site-header .lang-switch a')
+          .evaluateAll((els) =>
+            els.map((el) => {
+              const rect = el.getBoundingClientRect();
+              return { y: rect.y, height: rect.height };
+            })
+          );
+        assert.equal(navPositions.length, 6, 'Expected 5 navbar links + 1 language switcher link');
         assert.ok(
           navPositions.every((item) => Math.abs(item.y - navPositions[0].y) <= 8),
           `Mobile navbar wrapped across rows: ${JSON.stringify(navPositions)}`
@@ -548,13 +590,24 @@ async function run() {
     assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/tasting'));
     assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/about'));
     assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/ablauf'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/en/'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/en/tasting'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/en/about'));
+    assert.ok(sitemapBody.includes('https://teigtraum-tuebingen.de/en/process'));
 
-    // 8. Verify legacy URLs & fragment/tab links preserve /tasting, /about, /catering
+    // 8. Verify legacy URLs & fragment/tab links preserve /tasting, /about, /catering, and /en/*
     for (const [oldPath, expectedLocation] of [
       ['/tasting', null],
       ['/tasting/', null],
+      ['/en/', null],
+      ['/en', '/en/'],
       ['/catering', '/'],
+      ['/catering_en', '/en/'],
+      ['/tasting_en', '/en/tasting'],
+      ['/about_en', '/en/about'],
+      ['/index_en.html', '/en/'],
       ['/pages/tasting.html', '/tasting'],
+      ['/en/tasting.html', '/en/tasting'],
       ['/impressum.html', '/impressum'],
       ['/datenschutz.html', '/datenschutz'],
     ]) {
@@ -620,7 +673,86 @@ async function run() {
     await page.waitForLoadState('networkidle');
     assert.equal(new URL(page.url()).pathname, '/ablauf');
 
-    passedChecks += 30;
+    // 10. Verify English branch: DE <-> EN toggle, mobile header, form validation, copy CTA, file:// nav
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await page.locator('.lang-switch a').click();
+    await page.waitForLoadState('networkidle');
+    assert.equal(new URL(page.url()).pathname, '/en/');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    const enMobileHeader = await page.locator('.site-header').boundingBox();
+    assert.ok(
+      enMobileHeader && enMobileHeader.height <= 68,
+      `English mobile sticky navbar taller than single row: height=${enMobileHeader?.height}`
+    );
+    const enNavPositions = await page
+      .locator('.site-header nav a, .site-header .lang-switch a')
+      .evaluateAll((els) => els.map((el) => ({ y: el.getBoundingClientRect().y })));
+    assert.ok(
+      enNavPositions.every((item) => Math.abs(item.y - enNavPositions[0].y) <= 8),
+      `English mobile navbar wrapped across rows: ${JSON.stringify(enNavPositions)}`
+    );
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${baseUrl}/en/`, { waitUntil: 'networkidle' });
+    await page.fill('#name', 'Jane Doe');
+    await page.fill('#date', '2027-06-20');
+    await page.selectOption('#guests', '20–30');
+    await page.fill('#location', 'Tübingen');
+    await page.fill('#contact', 'invalid');
+    await page.click('.submit-button');
+    const enInvalidMsg = await page.locator('#contact').evaluate((el) => el.validationMessage);
+    assert.ok(
+      enInvalidMsg.includes('email address') && enInvalidMsg.includes('phone number'),
+      `Expected English contact validation message, got "${enInvalidMsg}"`
+    );
+
+    await page.unroute('https://formspree.io/f/xkovonjl');
+    await page.route('https://formspree.io/f/xkovonjl', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
+      });
+    });
+    await page.fill('#contact', 'jane@example.com');
+    assert.ok(
+      (await page.locator('#contact-hint').textContent())?.includes('Email address recognized')
+    );
+    await page.click('.submit-button');
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#form-result');
+      return el && !el.hidden && el.textContent.trim().length > 0;
+    });
+    assert.ok((await page.locator('#form-result').textContent())?.includes('landed with me'));
+
+    await page.goto(`${baseUrl}/en/tasting`, { waitUntil: 'networkidle' });
+    await page.click('.copy-email-button');
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#copy-feedback');
+      return el && !el.hidden && el.textContent.trim().length > 0;
+    });
+    assert.ok((await page.locator('#copy-feedback').textContent())?.includes('Copied mail@'));
+
+    const enFileUrl = `file:///${path.join(ROOT_DIR, 'en', 'index.html').replace(/\\/g, '/')}`;
+    await page.goto(enFileUrl, { waitUntil: 'load' });
+    for (const [selector, expectedEnding] of [
+      ['header nav a:has-text("Tasting")', '/en/tasting.html'],
+      ['header nav a:has-text("About me")', '/en/about.html'],
+      ['header nav a:has-text("Process")', '/en/process.html'],
+      ['footer a:has-text("Imprint")', '/en/imprint.html'],
+      ['footer a:has-text("Privacy")', '/en/privacy.html'],
+      ['.lang-switch a', '/pages/datenschutz.html'],
+    ]) {
+      await page.locator(selector).click();
+      await page.waitForLoadState('load');
+      assert.ok(
+        page.url().startsWith('file://') && page.url().endsWith(expectedEnding),
+        `file:// EN click "${selector}" landed on unexpected URL: ${page.url()}`
+      );
+    }
+
+    passedChecks += 36;
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`);
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`);

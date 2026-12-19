@@ -8,3 +8,6 @@ Thumbs.db
 desktop.ini
 raw-assets/
 *.log
+.env
+.env.*
+!.env.example

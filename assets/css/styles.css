@@ -66,9 +66,9 @@ summary:focus-visible {
   position: sticky;
   top: 0;
   z-index: 100;
-  height: 96px;
-  min-height: 96px;
-  padding: 10px clamp(22px, 5vw, 82px);
+  height: 100px;
+  min-height: 100px;
+  padding: 8px clamp(22px, 5vw, 82px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -81,15 +81,19 @@ summary:focus-visible {
   display: block;
   flex: 0 0 auto;
 }
+.logo-link picture {
+  display: block;
+}
 .logo-link img {
-  width: 205px;
+  width: 214px;
   height: auto;
 }
 .site-header nav {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(16px, 2.4vw, 38px);
+  gap: clamp(16px, 2.2vw, 34px);
+  margin-left: auto;
 }
 .site-header nav a {
   position: relative;
@@ -123,6 +127,38 @@ summary:focus-visible {
 }
 .site-header nav .nav-cta:hover {
   background: #345943;
+}
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding-left: 12px;
+  border-left: 1px solid rgb(58, 47, 31, 0.16);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.lang-active {
+  color: var(--rust-dark);
+}
+.lang-sep {
+  color: var(--muted);
+  opacity: 0.65;
+}
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 2px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.lang-switch a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .section-wrap {
   width: min(1300px, calc(100% - 48px));
@@ -1192,16 +1228,16 @@ textarea {
 @media (max-width: 880px) and (min-width: 651px) {
   .site-header {
     padding-inline: 22px;
-    gap: 15px;
+    gap: 12px;
   }
   .logo-link img {
-    width: 165px;
+    width: 152px;
   }
   .site-header nav {
-    gap: 14px;
+    gap: 12px;
   }
   .site-header nav a {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
   .hero-home {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -1234,33 +1270,41 @@ textarea {
   .site-header {
     height: auto;
     min-height: 58px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     flex-wrap: nowrap;
     justify-content: space-between;
-    gap: 8px;
+    gap: 5px;
   }
   .logo-link img {
-    width: clamp(64px, 18vw, 102px);
+    width: clamp(72px, 19.5vw, 118px);
   }
   .site-header nav {
     width: auto;
     flex: 1 1 auto;
     justify-content: flex-end;
     flex-wrap: nowrap;
-    gap: clamp(4px, 1.6vw, 12px);
+    gap: clamp(3px, 1vw, 10px);
   }
   .site-header nav a {
     min-height: 44px;
-    padding: 6px 2px;
+    padding: 6px 1px;
     display: inline-flex;
     align-items: center;
-    font-size: clamp(0.68rem, 2.75vw, 0.8rem);
+    font-size: clamp(0.6rem, 2.25vw, 0.76rem);
     white-space: nowrap;
   }
   .site-header nav .nav-cta {
     min-height: 36px;
-    padding: 0 8px;
-    font-size: clamp(0.68rem, 2.75vw, 0.8rem);
+    padding: 0 6px;
+    font-size: clamp(0.6rem, 2.25vw, 0.76rem);
+  }
+  .lang-switch {
+    gap: 2px;
+    padding-left: 5px;
+    font-size: clamp(0.56rem, 2.05vw, 0.7rem);
+  }
+  .lang-switch a {
+    min-height: 44px;
   }
   .section-wrap {
     width: min(100% - 36px, 520px);

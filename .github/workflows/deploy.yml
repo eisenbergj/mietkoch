@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p dist-deploy
           cp index.html robots.txt sitemap.xml .htaccess dist-deploy/
-          cp -r assets pages dist-deploy/
+          cp -r assets pages en dist-deploy/
 
       - name: Install lftp
         if: steps.sftp_check.outputs.configured == 'true'
@@ -68,14 +68,36 @@ jobs:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_PORT: ${{ secrets.SFTP_PORT || '22' }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
-          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-          SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR || '/' }}
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR || '.' }}
         run: |
-          lftp -u "$SFTP_USERNAME","$SFTP_PASSWORD" -p "$SFTP_PORT" "sftp://$SFTP_HOST" <<EOF
-          set sftp:auto-confirm yes
+          HOST_CLEAN=$(printf '%s' "$SFTP_HOST" | sed -E 's#^(s?ftps?://)##; s#/.*$##' | xargs)
+          USER_CLEAN=$(printf '%s' "$SFTP_USERNAME" | xargs)
+          PORT_CLEAN=$(printf '%s' "$SFTP_PORT" | xargs)
+          REMOTE_CLEAN=$(printf '%s' "$SFTP_REMOTE_DIR" | xargs)
+          if [ -z "$REMOTE_CLEAN" ]; then
+            REMOTE_CLEAN="."
+          fi
+
+          if [ "$PORT_CLEAN" = "21" ]; then
+            PROTO="ftp"
+            TLS_CMD="set ftp:ssl-allow true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no;"
+          else
+            PROTO="sftp"
+            TLS_CMD="set sftp:auto-confirm yes;"
+          fi
+
+          MKDIR_CMD=""
+          if [ "$REMOTE_CLEAN" != "." ] && [ "$REMOTE_CLEAN" != "/" ]; then
+            MKDIR_CMD="mkdir -p \"$REMOTE_CLEAN\";"
+          fi
+
+          lftp --env-password -u "$USER_CLEAN" -p "$PORT_CLEAN" "${PROTO}://${HOST_CLEAN}" <<EOF
+          $TLS_CMD
           set net:timeout 20
           set net:max-retries 2
-          mkdir -p "$SFTP_REMOTE_DIR"
-          mirror -R --delete --verbose --parallel=2 dist-deploy "$SFTP_REMOTE_DIR"
+          set net:reconnect-interval-base 3
+          $MKDIR_CMD
+          mirror -R --delete --verbose --parallel=2 --exclude-glob "handout/" --exclude-glob "handout/**" --exclude-glob "wordpress/" --exclude-glob "wordpress/**" --exclude "nkjfe83mna2.html" dist-deploy "$REMOTE_CLEAN"
           bye
           EOF

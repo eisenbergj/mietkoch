@@ -1,6 +1,6 @@
 # Block access to VCS, config, test, and raw source directories
 <IfModule mod_authz_core.c>
-  <FilesMatch "^\.(git|gitignore|editorconfig|prettierrc|stylelintrc|htmlvalidate|htaccess)">
+  <FilesMatch "^\.(git|gitignore|editorconfig|prettierrc|stylelintrc|htmlvalidate|htaccess|env)">
     Require all denied
   </FilesMatch>
   <FilesMatch "^(package(-lock)?\.json|eslint\.config\.mjs|README\.md)$">
@@ -41,11 +41,24 @@ RedirectMatch 404 ^/(\.git|\.github|node_modules|raw-assets|tests)/
   RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [R=301,L]
 
+  # Englische Kurz-URLs normalisieren
+  RewriteCond %{THE_REQUEST} \s/+en/index\.html[\s?] [NC]
+  RewriteRule ^en/index\.html$ /en/ [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+en/(tasting|about|process|imprint|privacy)\.html[\s?] [NC]
+  RewriteRule ^en/(tasting|about|process|imprint|privacy)\.html$ /en/$1 [R=301,L]
+
+  RewriteRule ^en$ /en/ [R=301,L]
+  RewriteRule ^en/(tasting|about|process|imprint|privacy)/$ /en/$1 [R=301,L]
+
   # Alte Website-Routen erhalten & auf die passenden Bereiche weiterleiten
   RewriteRule ^catering/?$ / [R=301,L]
-  RewriteRule ^catering_en/?$ / [R=301,L]
-  RewriteRule ^tasting_en/?$ /tasting [R=301,L]
-  RewriteRule ^about_en/?$ /about [R=301,L]
+  RewriteRule ^catering_en/?$ /en/ [R=301,L]
+  RewriteRule ^tasting_en/?$ /en/tasting [R=301,L]
+  RewriteRule ^about_en/?$ /en/about [R=301,L]
+  RewriteRule ^index_en\.html$ /en/ [R=301,L]
+  RewriteRule ^impressum_en\.html$ /en/imprint [R=301,L]
+  RewriteRule ^datenschutz_en\.html$ /en/privacy [R=301,L]
   RewriteRule ^(rezepte|recipes)/?$ /#pizzen [R=301,NE,L]
   RewriteRule ^ueber-jan/?$ /about [R=301,L]
 
@@ -55,6 +68,8 @@ RedirectMatch 404 ^/(\.git|\.github|node_modules|raw-assets|tests)/
   RewriteRule ^ablauf/?$ /pages/ablauf.html [L]
   RewriteRule ^impressum/?$ /pages/impressum.html [L]
   RewriteRule ^datenschutz/?$ /pages/datenschutz.html [L]
+  RewriteRule ^en/$ /en/index.html [L]
+  RewriteRule ^en/(tasting|about|process|imprint|privacy)$ /en/$1.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
